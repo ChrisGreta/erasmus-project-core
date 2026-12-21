@@ -8,6 +8,7 @@
 define( 'ABSPATH', __DIR__ );
 
 function add_action() {}
+function add_filter() {}
 function register_setting() {}
 function get_option( $key, $default = false ) {
 	return $default;
@@ -38,15 +39,21 @@ function __( $text ) {
 	return $text;
 }
 
-require dirname( __DIR__ ) . '/includes/settings.php';
+define( 'EPC_PATH', dirname( __DIR__ ) . DIRECTORY_SEPARATOR );
+require EPC_PATH . 'includes/settings.php';
+require EPC_PATH . 'includes/acf-fields.php';
+require EPC_PATH . 'includes/post-types.php';
 
 function epc_test_assert( $condition, $message ) {
+	global $epc_test_count;
+	++$epc_test_count;
 	if ( ! $condition ) {
 		fwrite( STDERR, 'FAIL: ' . $message . PHP_EOL );
 		exit( 1 );
 	}
 }
 
+$epc_test_count = 0;
 $defaults = epc_default_settings();
 epc_test_assert( epc_contrast_ratio( $defaults['text'], $defaults['background'] ) >= 4.5, 'default text/background contrast' );
 epc_test_assert( epc_contrast_ratio( $defaults['text'], $defaults['background_alt'] ) >= 4.5, 'default text/alternate background contrast' );
@@ -59,6 +66,27 @@ epc_test_assert( epc_contrast_ratio( $defaults['accent'], $defaults['text'] ) >=
 epc_test_assert( epc_is_valid_date( '2024-02-29' ), 'valid leap day' );
 epc_test_assert( ! epc_is_valid_date( '2025-02-29' ), 'invalid leap day' );
 epc_test_assert( epc_contrast_ratio( '#fff', '#24303D' ) >= 4.5, 'short hexadecimal colour' );
+epc_test_assert( 'translate' === epc_polylang_acf_default_translation_setting( 'copy_once', array( 'type' => 'textarea' ) ), 'editorial ACF fields default to translation' );
+epc_test_assert( 'copy_once' === epc_polylang_acf_default_translation_setting( 'translate', array( 'type' => 'image' ) ), 'ACF image fields default to copy once' );
+epc_test_assert( 'keep' === epc_polylang_acf_default_translation_setting( 'keep', array( 'type' => 'unknown' ) ), 'unknown ACF settings remain unchanged' );
+
+$translated_types = epc_polylang_register_content_types( array(), false );
+epc_test_assert( 3 === count( $translated_types ), 'all project post types are enabled in Polylang' );
+$settings_types = epc_polylang_register_content_types( $translated_types, true );
+epc_test_assert( empty( $settings_types ), 'Polylang settings cannot disable the translated post types' );
+
+$json_files = glob( EPC_PATH . 'acf-json' . DIRECTORY_SEPARATOR . '*.json' );
+epc_test_assert( 3 === count( $json_files ), 'all ACF groups have Local JSON files' );
+$field_keys = array();
+foreach ( $json_files as $json_file ) {
+	$group = json_decode( file_get_contents( $json_file ), true );
+	epc_test_assert( JSON_ERROR_NONE === json_last_error(), basename( $json_file ) . ' contains valid JSON' );
+	epc_test_assert( isset( $group['fields'], $group['location'][0][0]['value'] ), basename( $json_file ) . ' contains fields and a post type location' );
+	foreach ( $group['fields'] as $field ) {
+		epc_test_assert( ! in_array( $field['key'], $field_keys, true ), 'ACF field keys are unique' );
+		$field_keys[] = $field['key'];
+	}
+}
 
 $epc_test_errors = array();
 $invalid = epc_sanitize_settings(
@@ -71,4 +99,4 @@ epc_test_assert( $invalid['primary'] === $defaults['primary'], 'reject low-contr
 epc_test_assert( '' === $invalid['start_date'], 'clear invalid project date' );
 epc_test_assert( in_array( 'epc_palette_contrast', $epc_test_errors, true ), 'explain rejected palette' );
 
-echo "11 palette/date validation checks passed." . PHP_EOL;
+echo $epc_test_count . " palette, date, ACF and Polylang checks passed." . PHP_EOL;

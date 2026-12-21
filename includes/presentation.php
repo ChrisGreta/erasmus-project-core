@@ -254,6 +254,42 @@ function epc_get_content_value( $post_id, $acf_name, $meta_name ) {
 	return get_post_meta( $post_id, '_epc_' . $meta_name, true );
 }
 
+function epc_content_logo_shortcode( $post_type ) {
+	$post_id = get_the_ID();
+	if ( ! $post_id || $post_type !== get_post_type( $post_id ) ) {
+		return '';
+	}
+
+	$logo = epc_get_content_value( $post_id, 'logo', 'logo' );
+	if ( is_array( $logo ) && isset( $logo['ID'] ) ) {
+		$logo = $logo['ID'];
+	}
+	$logo_id = $logo ? absint( $logo ) : get_post_thumbnail_id( $post_id );
+	if ( ! $logo_id ) {
+		return '';
+	}
+
+	return wp_get_attachment_image(
+		$logo_id,
+		'large',
+		false,
+		array(
+			'class' => 'epc-content-logo',
+			'alt'   => get_the_title( $post_id ),
+		)
+	);
+}
+
+function epc_project_logo_shortcode() {
+	return epc_content_logo_shortcode( 'epc_project' );
+}
+add_shortcode( 'epc_project_logo', 'epc_project_logo_shortcode' );
+
+function epc_partner_logo_shortcode() {
+	return epc_content_logo_shortcode( 'epc_partner' );
+}
+add_shortcode( 'epc_partner_logo', 'epc_partner_logo_shortcode' );
+
 function epc_project_details_shortcode() {
 	$post_id = get_the_ID();
 	if ( ! $post_id || 'epc_project' !== get_post_type( $post_id ) ) {

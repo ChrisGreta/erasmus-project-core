@@ -1,0 +1,65 @@
+{
+  "key": "group_epc_partner_details",
+  "title": "Partner details",
+  "fields": [
+    {
+      "key": "field_epc_partner_logo",
+      "label": "Partner logo",
+      "name": "logo",
+      "type": "image",
+      "instructions": "The featured image remains available as a fallback.",
+      "required": 0,
+      "return_format": "id",
+      "preview_size": "medium",
+      "library": "all",
+      "min_width": 0,
+      "min_height": 0,
+      "min_size": 0,
+      "max_width": 0,
+      "max_height": 0,
+      "max_size": 0,
+      "mime_types": "",
+      "allow_in_bindings": 0
+    },
+    {
+      "key": "field_epc_partner_country",
+      "label": "Country",
+      "name": "country",
+      "type": "text",
+      "required": 0,
+      "default_value": "",
+      "maxlength": "",
+      "placeholder": "",
+      "prepend": "",
+      "append": ""
+    },
+    {
+      "key": "field_epc_partner_website",
+      "label": "Website",
+      "name": "website",
+      "type": "url",
+      "required": 0,
+      "default_value": "",
+      "placeholder": ""
+    }
+  ],
+  "location": [
+    [
+      {
+        "param": "post_type",
+        "operator": "==",
+        "value": "epc_partner"
+      }
+    ]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "label_placement": "top",
+  "instruction_placement": "label",
+  "hide_on_screen": "",
+  "active": true,
+  "description": "",
+  "show_in_rest": 0,
+  "modified": 1767225600
+}

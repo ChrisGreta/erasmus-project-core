@@ -63,6 +63,19 @@ function epc_register_post_types() {
 }
 add_action( 'init', 'epc_register_post_types' );
 
+function epc_polylang_register_content_types( $post_types, $is_settings ) {
+	$content_types = array( 'epc_project', 'epc_partner', 'epc_deliverable' );
+	foreach ( $content_types as $post_type ) {
+		if ( $is_settings ) {
+			unset( $post_types[ $post_type ] );
+		} else {
+			$post_types[ $post_type ] = $post_type;
+		}
+	}
+	return $post_types;
+}
+add_filter( 'pll_get_post_types', 'epc_polylang_register_content_types', 10, 2 );
+
 function epc_content_fields() {
 	return array(
 		'epc_project'     => array(

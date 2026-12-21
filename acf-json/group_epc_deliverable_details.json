@@ -1,0 +1,105 @@
+{
+  "key": "group_epc_deliverable_details",
+  "title": "Deliverable details",
+  "fields": [
+    {
+      "key": "field_epc_deliverable_type",
+      "label": "Deliverable type",
+      "name": "deliverable_type",
+      "type": "select",
+      "required": 0,
+      "choices": {
+        "pdf": "PDF",
+        "tool": "Tool",
+        "guide": "Guide",
+        "platform": "Platform",
+        "training": "Training pathway",
+        "other": "Other"
+      },
+      "default_value": false,
+      "allow_null": 1,
+      "multiple": 0,
+      "ui": 0,
+      "return_format": "value",
+      "placeholder": "",
+      "allow_custom": 0,
+      "search_placeholder": ""
+    },
+    {
+      "key": "field_epc_deliverable_file",
+      "label": "File",
+      "name": "file",
+      "type": "file",
+      "required": 0,
+      "return_format": "id",
+      "library": "all",
+      "min_size": 0,
+      "max_size": 0,
+      "mime_types": ""
+    },
+    {
+      "key": "field_epc_deliverable_external_url",
+      "label": "External URL",
+      "name": "external_url",
+      "type": "url",
+      "required": 0,
+      "default_value": "",
+      "placeholder": ""
+    },
+    {
+      "key": "field_epc_deliverable_project",
+      "label": "Associated project",
+      "name": "project",
+      "type": "post_object",
+      "required": 0,
+      "post_type": [
+        "epc_project"
+      ],
+      "post_status": [
+        "publish"
+      ],
+      "taxonomy": "",
+      "return_format": "id",
+      "multiple": 0,
+      "allow_null": 1,
+      "ui": 1
+    },
+    {
+      "key": "field_epc_deliverable_page",
+      "label": "Existing detail page (optional)",
+      "name": "detail_page",
+      "type": "post_object",
+      "required": 0,
+      "post_type": [
+        "page"
+      ],
+      "post_status": [
+        "publish"
+      ],
+      "taxonomy": "",
+      "return_format": "id",
+      "multiple": 0,
+      "allow_null": 1,
+      "ui": 1
+    }
+  ],
+  "location": [
+    [
+      {
+        "param": "post_type",
+        "operator": "==",
+        "value": "epc_deliverable"
+      }
+    ]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "label_placement": "top",
+  "instruction_placement": "label",
+  "hide_on_screen": "",
+  "active": true,
+  "description": "",
+  "show_in_rest": 0,
+  "modified": 1767225600
+}

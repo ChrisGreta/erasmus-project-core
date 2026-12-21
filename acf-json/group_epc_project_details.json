@@ -1,0 +1,135 @@
+{
+  "key": "group_epc_project_details",
+  "title": "Project details",
+  "fields": [
+    {
+      "key": "field_epc_project_logo",
+      "label": "Project logo",
+      "name": "logo",
+      "type": "image",
+      "instructions": "The featured image remains available as a fallback.",
+      "required": 0,
+      "return_format": "id",
+      "preview_size": "medium",
+      "library": "all",
+      "min_width": 0,
+      "min_height": 0,
+      "min_size": 0,
+      "max_width": 0,
+      "max_height": 0,
+      "max_size": 0,
+      "mime_types": "",
+      "allow_in_bindings": 0
+    },
+    {
+      "key": "field_epc_project_acronym",
+      "label": "Acronym",
+      "name": "acronym",
+      "type": "text",
+      "required": 0,
+      "default_value": "",
+      "maxlength": "",
+      "placeholder": "",
+      "prepend": "",
+      "append": ""
+    },
+    {
+      "key": "field_epc_project_agreement",
+      "label": "Erasmus+ agreement number",
+      "name": "agreement_number",
+      "type": "text",
+      "required": 0,
+      "default_value": "",
+      "maxlength": "",
+      "placeholder": "",
+      "prepend": "",
+      "append": ""
+    },
+    {
+      "key": "field_epc_project_programme",
+      "label": "Programme",
+      "name": "programme",
+      "type": "text",
+      "required": 0,
+      "default_value": "",
+      "maxlength": "",
+      "placeholder": "",
+      "prepend": "",
+      "append": ""
+    },
+    {
+      "key": "field_epc_project_start",
+      "label": "Start date",
+      "name": "start_date",
+      "type": "date_picker",
+      "required": 0,
+      "display_format": "Y-m-d",
+      "return_format": "Y-m-d",
+      "first_day": 1
+    },
+    {
+      "key": "field_epc_project_end",
+      "label": "End date",
+      "name": "end_date",
+      "type": "date_picker",
+      "required": 0,
+      "display_format": "Y-m-d",
+      "return_format": "Y-m-d",
+      "first_day": 1
+    },
+    {
+      "key": "field_epc_project_coordinator",
+      "label": "Coordinator",
+      "name": "coordinator",
+      "type": "text",
+      "required": 0,
+      "default_value": "",
+      "maxlength": "",
+      "placeholder": "",
+      "prepend": "",
+      "append": ""
+    },
+    {
+      "key": "field_epc_project_funding",
+      "label": "Funding",
+      "name": "funding",
+      "type": "textarea",
+      "required": 0,
+      "default_value": "",
+      "maxlength": "",
+      "rows": 4,
+      "new_lines": "br",
+      "placeholder": "",
+      "prefix": "",
+      "append": ""
+    },
+    {
+      "key": "field_epc_project_website",
+      "label": "Project website",
+      "name": "website",
+      "type": "url",
+      "required": 0,
+      "default_value": "",
+      "placeholder": ""
+    }
+  ],
+  "location": [
+    [
+      {
+        "param": "post_type",
+        "operator": "==",
+        "value": "epc_project"
+      }
+    ]
+  ],
+  "menu_order": 0,
+  "position": "normal",
+  "style": "default",
+  "label_placement": "top",
+  "instruction_placement": "label",
+  "hide_on_screen": "",
+  "active": true,
+  "description": "",
+  "show_in_rest": 0,
+  "modified": 1767225600
+}
