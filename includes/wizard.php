@@ -1,0 +1,919 @@
+<?php
+/**
+ * Network project-site setup wizard.
+ *
+ * @package ErasmusProjectCore
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+function epc_wizard_state_key() {
+	return 'epc_site_wizard_' . absint( get_current_network_id() );
+}
+
+function epc_wizard_get_state() {
+	$state = get_user_meta( get_current_user_id(), epc_wizard_state_key(), true );
+	return is_array( $state ) ? $state : array();
+}
+
+function epc_add_network_wizard_page() {
+	add_submenu_page(
+		'sites.php',
+		__( 'Create project site', 'erasmus-project-core' ),
+		__( 'Create project site', 'erasmus-project-core' ),
+		'manage_network_options',
+		'epc-project-wizard',
+		'epc_render_network_wizard'
+	);
+}
+add_action( 'network_admin_menu', 'epc_add_network_wizard_page' );
+
+function epc_wizard_enqueue_assets( $hook_suffix ) {
+	if ( 'sites_page_epc-project-wizard' !== $hook_suffix ) {
+		return;
+	}
+	wp_enqueue_script( 'epc-project-wizard', plugins_url( '../assets/wizard.js', __FILE__ ), array(), EPC_VERSION, true );
+}
+add_action( 'admin_enqueue_scripts', 'epc_wizard_enqueue_assets' );
+
+function epc_handle_network_wizard_step() {
+	if ( ! current_user_can( 'manage_network_options' ) ) {
+		wp_die( esc_html__( 'You are not allowed to create project sites.', 'erasmus-project-core' ), '', array( 'response' => 403 ) );
+	}
+
+	$step = isset( $_POST['epc_step'] ) ? absint( $_POST['epc_step'] ) : 0;
+	if ( $step < 1 || $step > 5 ) {
+		wp_die( esc_html__( 'Invalid wizard step.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+	check_admin_referer( 'epc_wizard_step_' . $step );
+
+	$state = epc_wizard_get_state();
+	if ( 1 === $step && ! empty( $state ) ) {
+		wp_die( esc_html__( 'A project-site wizard is already in progress for your account.', 'erasmus-project-core' ), '', array( 'response' => 409 ) );
+	}
+	if ( $step > 1 && ( empty( $state['step'] ) || (int) $state['step'] !== $step ) ) {
+		wp_die( esc_html__( 'This wizard step is out of date. Reload the page and continue from the current step.', 'erasmus-project-core' ), '', array( 'response' => 409 ) );
+	}
+
+	$completed_site_id = 0;
+	switch ( $step ) {
+		case 1:
+			epc_wizard_create_project_site();
+			break;
+		case 2:
+			epc_wizard_save_partners();
+			break;
+		case 3:
+			epc_wizard_save_languages();
+			break;
+		case 4:
+			epc_wizard_create_partner_accounts();
+			break;
+		case 5:
+			$completed_site_id = epc_wizard_finalize_site();
+			break;
+	}
+
+	$redirect = network_admin_url( 'sites.php?page=epc-project-wizard&updated=1' );
+	if ( $completed_site_id ) {
+		$redirect = add_query_arg( array( 'completed' => 1, 'site_id' => $completed_site_id ), $redirect );
+	}
+	wp_safe_redirect( $redirect );
+	exit;
+}
+add_action( 'admin_post_epc_network_wizard', 'epc_handle_network_wizard_step' );
+add_action( 'admin_post_epc_resume_project_setup', 'epc_wizard_resume_project_setup' );
+
+function epc_wizard_clean_text( $data, $key ) {
+	return isset( $data[ $key ] ) && is_scalar( $data[ $key ] ) ? sanitize_text_field( $data[ $key ] ) : '';
+}
+
+function epc_wizard_clean_key_list( $values ) {
+	$clean = array();
+	if ( ! is_array( $values ) ) {
+		return $clean;
+	}
+	foreach ( $values as $value ) {
+		if ( is_scalar( $value ) ) {
+			$clean[] = sanitize_key( (string) $value );
+		}
+	}
+	return array_values( array_unique( $clean ) );
+}
+
+function epc_wizard_clean_key_map( $values ) {
+	$clean = array();
+	if ( ! is_array( $values ) ) {
+		return $clean;
+	}
+	foreach ( $values as $key => $value ) {
+		if ( is_scalar( $value ) ) {
+			$clean[ absint( $key ) ] = sanitize_key( (string) $value );
+		}
+	}
+	return $clean;
+}
+
+function epc_wizard_resume_project_setup() {
+	if ( ! current_user_can( 'manage_network_options' ) ) {
+		wp_die( esc_html__( 'You are not allowed to resume project-site setup.', 'erasmus-project-core' ), '', array( 'response' => 403 ) );
+	}
+	check_admin_referer( 'epc_resume_project_setup' );
+	$state = epc_wizard_get_state();
+	if ( empty( $state['site_id'] ) || 1 !== (int) $state['step'] ) {
+		wp_die( esc_html__( 'There is no incomplete site setup to resume.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+	$result = epc_wizard_prepare_site( absint( $state['site_id'] ), $state['project'] );
+	if ( is_wp_error( $result ) ) {
+		wp_die( esc_html( $result->get_error_message() ), '', array( 'response' => 500 ) );
+	}
+	$state['step']       = 2;
+	$state['project_id'] = absint( $result );
+	update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
+	wp_safe_redirect( network_admin_url( 'sites.php?page=epc-project-wizard&updated=1' ) );
+	exit;
+}
+
+function epc_wizard_create_project_site() {
+	if ( ! is_multisite() || ! defined( 'SUBDOMAIN_INSTALL' ) || ! SUBDOMAIN_INSTALL ) {
+		wp_die( esc_html__( 'The project-site wizard requires a WordPress Multisite network using subdomains.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+	if ( ! function_exists( 'wpmu_create_blog' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/ms.php';
+	}
+
+	$input   = isset( $_POST['epc_project'] ) && is_array( $_POST['epc_project'] ) ? wp_unslash( $_POST['epc_project'] ) : array();
+	$name    = isset( $input['project_name'] ) && is_scalar( $input['project_name'] ) ? sanitize_text_field( $input['project_name'] ) : '';
+	$slug    = isset( $input['site_slug'] ) && is_scalar( $input['site_slug'] ) ? sanitize_title( $input['site_slug'] ) : '';
+	$summary = isset( $input['summary'] ) && is_scalar( $input['summary'] ) ? sanitize_textarea_field( $input['summary'] ) : '';
+	$start_date = isset( $input['start_date'] ) && is_scalar( $input['start_date'] ) ? sanitize_text_field( $input['start_date'] ) : '';
+	$end_date   = isset( $input['end_date'] ) && is_scalar( $input['end_date'] ) ? sanitize_text_field( $input['end_date'] ) : '';
+
+	if ( '' === $name || '' === $slug || strlen( $slug ) > 63 || ! preg_match( '/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug ) ) {
+		wp_die( esc_html__( 'Enter a project name and a valid subdomain slug.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+	if ( '' !== $start_date && ! epc_is_valid_date( $start_date ) ) {
+		wp_die( esc_html__( 'Enter a valid project start date.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+	if ( '' !== $end_date && ! epc_is_valid_date( $end_date ) ) {
+		wp_die( esc_html__( 'Enter a valid project end date.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+	if ( $start_date && $end_date && $end_date < $start_date ) {
+		wp_die( esc_html__( 'The project end date cannot be earlier than its start date.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+
+	$network = get_network();
+	if ( ! $network ) {
+		wp_die( esc_html__( 'The current network could not be determined.', 'erasmus-project-core' ), '', array( 'response' => 500 ) );
+	}
+	$domain  = $slug . '.' . $network->domain;
+	$site_id = wpmu_create_blog( $domain, '/', $name, get_current_user_id(), array( 'public' => 0 ), (int) $network->id );
+	if ( is_wp_error( $site_id ) ) {
+		wp_die( esc_html( $site_id->get_error_message() ), '', array( 'response' => 400 ) );
+	}
+
+	$state = array(
+		'step'       => 1,
+		'site_id'    => absint( $site_id ),
+		'project'    => array(
+			'project_name'     => $name,
+			'site_slug'        => $slug,
+			'acronym'          => epc_wizard_clean_text( $input, 'acronym' ),
+			'agreement_number' => epc_wizard_clean_text( $input, 'agreement_number' ),
+			'programme'        => epc_wizard_clean_text( $input, 'programme' ),
+			'start_date'       => $start_date,
+			'end_date'         => $end_date,
+			'coordinator'      => epc_wizard_clean_text( $input, 'coordinator' ),
+			'funding'          => isset( $input['funding'] ) && is_scalar( $input['funding'] ) ? sanitize_textarea_field( $input['funding'] ) : '',
+			'summary'          => $summary,
+		),
+	);
+	update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
+
+	$result = epc_wizard_prepare_site( $site_id, $state['project'] );
+	if ( is_wp_error( $result ) ) {
+		wp_die(
+			esc_html(
+				sprintf(
+					/* translators: %1$s: error message, %2$d: created site ID. */
+					__( 'The site was created but setup could not finish: %1$s. The private site ID is %2$d; resume or repair setup before continuing.', 'erasmus-project-core' ),
+					$result->get_error_message(),
+					$site_id
+				)
+			),
+			'',
+			array( 'response' => 500 )
+		);
+	}
+
+	$state['step']       = 2;
+	$state['project_id'] = absint( $result );
+	update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
+}
+
+function epc_wizard_prepare_site( $site_id, $project ) {
+	switch_to_blog( $site_id );
+
+	if ( ! function_exists( 'is_plugin_active' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	}
+	if ( ! is_plugin_active_for_network( EPC_PLUGIN_FILE ) && ! is_plugin_active( EPC_PLUGIN_FILE ) ) {
+		$activation = activate_plugin( EPC_PLUGIN_FILE, '', false, true );
+		if ( is_wp_error( $activation ) ) {
+			restore_current_blog();
+			return $activation;
+		}
+	}
+
+	$theme = wp_get_theme( 'erasmus-project-universal' );
+	if ( ! $theme->exists() || ! $theme->is_allowed() ) {
+		restore_current_blog();
+		return new WP_Error( 'epc_theme_missing', __( 'Install Erasmus Project Universal and enable it for this network before creating project sites.', 'erasmus-project-core' ) );
+	}
+
+	switch_theme( 'erasmus-project-universal' );
+	update_option( 'blog_public', 0 );
+	update_option( 'epc_setup_pending', 1 );
+	update_option( 'epc_project_languages', array() );
+	update_option( 'epc_project_source_language', '' );
+
+	$settings = epc_default_settings();
+	foreach ( array( 'project_name', 'acronym', 'agreement_number', 'programme', 'start_date', 'end_date' ) as $key ) {
+		$settings[ $key ] = $project[ $key ];
+	}
+	$settings['manager_notice'] = '';
+	$settings['eu_disclaimer']  = '';
+	update_option( 'epc_settings', $settings );
+	update_option( 'blogname', $project['project_name'] );
+
+	$project_id = wp_insert_post(
+		array(
+			'post_type'    => 'epc_project',
+			'post_status'  => 'draft',
+			'post_title'   => $project['project_name'],
+			'post_excerpt' => $project['summary'],
+			'post_content' => $project['funding'],
+			'post_author'  => get_current_user_id(),
+		),
+		true
+	);
+	if ( is_wp_error( $project_id ) ) {
+		restore_current_blog();
+		return $project_id;
+	}
+
+	epc_wizard_update_field( $project_id, 'acronym', $project['acronym'] );
+	epc_wizard_update_field( $project_id, 'agreement_number', $project['agreement_number'] );
+	epc_wizard_update_field( $project_id, 'programme', $project['programme'] );
+	epc_wizard_update_field( $project_id, 'start_date', $project['start_date'] );
+	epc_wizard_update_field( $project_id, 'end_date', $project['end_date'] );
+	epc_wizard_update_field( $project_id, 'coordinator', $project['coordinator'] );
+	epc_wizard_update_field( $project_id, 'funding', $project['funding'] );
+	epc_wizard_update_field( $project_id, 'website', '' );
+
+	restore_current_blog();
+	return $project_id;
+}
+
+function epc_wizard_update_field( $post_id, $field_name, $value ) {
+	if ( function_exists( 'update_field' ) ) {
+		$field_keys = array(
+			'partner' => array(
+				'account'       => 'field_65e718f4f42e6',
+				'contact-name'  => 'field_65e7192dc2ff7',
+				'function'      => 'field_65e71d06bf391',
+				'contact_mail'  => 'field_65e71950c2ff8',
+				'website'       => 'field_65e71990c2ff9',
+				'facebook_page' => 'field_65e71cf0bf390',
+				'country'       => 'field_epc_partner_country',
+				'flag_code'        => 'field_epc_partner_flag_code',
+			),
+			'epc_project' => array(
+				'acronym'          => 'field_epc_project_acronym',
+				'agreement_number' => 'field_epc_project_agreement',
+				'programme'        => 'field_epc_project_programme',
+				'start_date'       => 'field_epc_project_start',
+				'end_date'         => 'field_epc_project_end',
+				'coordinator'      => 'field_epc_project_coordinator',
+				'funding'          => 'field_epc_project_funding',
+				'website'          => 'field_epc_project_website',
+			),
+		);
+		$post_type = get_post_type( $post_id );
+		$field_key = isset( $field_keys[ $post_type ][ $field_name ] ) ? $field_keys[ $post_type ][ $field_name ] : $field_name;
+		update_field( $field_key, $value, $post_id );
+	} else {
+		update_post_meta( $post_id, '_epc_' . $field_name, $value );
+	}
+}
+
+function epc_wizard_save_partners() {
+	$state = epc_wizard_get_state();
+	$rows  = isset( $_POST['partners'] ) && is_array( $_POST['partners'] ) ? wp_unslash( $_POST['partners'] ) : array();
+	$valid = array();
+	foreach ( $rows as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$name  = isset( $row['name'] ) && is_scalar( $row['name'] ) ? sanitize_text_field( $row['name'] ) : '';
+		$email = isset( $row['email'] ) && is_scalar( $row['email'] ) ? sanitize_email( $row['email'] ) : '';
+		$raw_flag_code = isset( $row['flag_code'] ) && is_scalar( $row['flag_code'] ) ? sanitize_text_field( $row['flag_code'] ) : '';
+		$flag_code = epc_valid_partner_flag_code( $raw_flag_code );
+		if ( '' === $name && '' === $email ) {
+			continue;
+		}
+		$contact_email = isset( $row['email'] ) && is_scalar( $row['email'] ) ? sanitize_email( $row['email'] ) : '';
+		if ( '' === $name || ! is_email( $contact_email ) ) {
+			wp_die( esc_html__( 'Each partner needs a name and a valid email address.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+		}
+		if ( '' !== $raw_flag_code && ! $flag_code ) {
+			wp_die( esc_html__( 'Select a supported country flag for each partner.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+		}
+		$valid[] = array(
+			'name'          => $name,
+			'email'         => $contact_email,
+			'contact_name'  => isset( $row['contact_name'] ) && is_scalar( $row['contact_name'] ) ? sanitize_text_field( $row['contact_name'] ) : '',
+			'function'      => isset( $row['function'] ) && is_scalar( $row['function'] ) ? sanitize_text_field( $row['function'] ) : '',
+			'country'       => isset( $row['country'] ) && is_scalar( $row['country'] ) ? sanitize_text_field( $row['country'] ) : '',
+			'flag_code'     => $flag_code,
+			'website'       => isset( $row['website'] ) && is_scalar( $row['website'] ) ? esc_url_raw( $row['website'], array( 'http', 'https' ) ) : '',
+			'facebook_page' => isset( $row['facebook_page'] ) && is_scalar( $row['facebook_page'] ) ? esc_url_raw( $row['facebook_page'], array( 'http', 'https' ) ) : '',
+		);
+	}
+
+	if ( empty( $valid ) || empty( $state['site_id'] ) ) {
+		wp_die( esc_html__( 'Add at least one partner before continuing.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+	$emails = array_map( 'strtolower', array_column( $valid, 'email' ) );
+	if ( count( array_unique( $emails ) ) !== count( $emails ) ) {
+		wp_die( esc_html__( 'Each partner must use a unique email address in this project.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+
+	switch_to_blog( absint( $state['site_id'] ) );
+	$created = isset( $state['partner_ids'] ) && is_array( $state['partner_ids'] ) ? array_map( 'absint', $state['partner_ids'] ) : array();
+	foreach ( $valid as $partner ) {
+		$existing = get_posts(
+			array(
+				'post_type'        => 'partner',
+				'post_status'      => array( 'draft', 'publish', 'pending', 'private' ),
+				'posts_per_page'   => 2,
+				'fields'           => 'ids',
+				'meta_key'         => '_epc_wizard_email',
+				'meta_value'       => strtolower( $partner['email'] ),
+				'suppress_filters' => true,
+			)
+		);
+		if ( count( $existing ) > 1 ) {
+			restore_current_blog();
+			wp_die( esc_html__( 'Duplicate partner records were found for an email address. Resolve them before continuing.', 'erasmus-project-core' ), '', array( 'response' => 409 ) );
+		}
+		$partner_id = ! empty( $existing ) ? absint( $existing[0] ) : wp_insert_post(
+			array(
+				'post_type'    => 'partner',
+				'post_status'  => 'draft',
+				'post_title'   => $partner['name'],
+				'post_content' => '',
+				'post_author'  => get_current_user_id(),
+			),
+			true
+		);
+		if ( is_wp_error( $partner_id ) ) {
+			restore_current_blog();
+			wp_die( esc_html( $partner_id->get_error_message() ), '', array( 'response' => 500 ) );
+		}
+		$partner_id = absint( $partner_id );
+		if ( ! in_array( $partner_id, $created, true ) ) {
+			$created[] = $partner_id;
+		}
+		update_post_meta( $partner_id, '_epc_wizard_email', strtolower( $partner['email'] ) );
+		epc_wizard_update_field( $partner_id, 'contact-name', $partner['contact_name'] );
+		epc_wizard_update_field( $partner_id, 'function', $partner['function'] );
+		epc_wizard_update_field( $partner_id, 'contact_mail', $partner['email'] );
+		epc_wizard_update_field( $partner_id, 'country', $partner['country'] );
+		epc_wizard_update_field( $partner_id, 'flag_code', $partner['flag_code'] );
+		epc_wizard_update_field( $partner_id, 'website', $partner['website'] );
+		epc_wizard_update_field( $partner_id, 'facebook_page', $partner['facebook_page'] );
+		$state['partner_ids'] = $created;
+		update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
+	}
+	restore_current_blog();
+
+	$state['partner_ids'] = $created;
+	$state['step']        = 3;
+	update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
+}
+
+function epc_wizard_languages_for_site( $site_id ) {
+	switch_to_blog( $site_id );
+	if ( ! function_exists( 'pll_languages_list' ) || ! function_exists( 'pll_set_post_language' ) ) {
+		restore_current_blog();
+		return new WP_Error( 'epc_polylang_missing', __( 'Activate Polylang network-wide before configuring languages from Network Admin, then add languages on the project site.', 'erasmus-project-core' ) );
+	}
+	$slugs   = pll_languages_list( array( 'fields' => 'slug' ) );
+	$names   = pll_languages_list( array( 'fields' => 'name' ) );
+	$locales = pll_languages_list( array( 'fields' => 'locale' ) );
+	$default = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : '';
+	restore_current_blog();
+
+	$languages = array();
+	foreach ( $slugs as $index => $slug ) {
+		$languages[ sanitize_key( $slug ) ] = array(
+			'name'   => isset( $names[ $index ] ) ? sanitize_text_field( $names[ $index ] ) : sanitize_text_field( $slug ),
+			'locale' => isset( $locales[ $index ] ) ? sanitize_text_field( $locales[ $index ] ) : '',
+		);
+	}
+	return array(
+		'languages' => $languages,
+		'default'   => sanitize_key( $default ),
+	);
+}
+
+function epc_wizard_is_english_language( $language ) {
+	return isset( $language['locale'] ) && is_string( $language['locale'] ) && 1 === preg_match( '/^en(?:[_-]|$)/i', $language['locale'] );
+}
+
+function epc_wizard_save_languages() {
+	$state = epc_wizard_get_state();
+	if ( empty( $state['site_id'] ) ) {
+		wp_die( esc_html__( 'The project site is missing from this wizard.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+	$data = epc_wizard_languages_for_site( $state['site_id'] );
+	if ( is_wp_error( $data ) ) {
+		wp_die( esc_html( $data->get_error_message() ), '', array( 'response' => 400 ) );
+	}
+
+	$input          = isset( $_POST['languages'] ) ? epc_wizard_clean_key_list( wp_unslash( $_POST['languages'] ) ) : array();
+	$source_language = isset( $_POST['source_language'] ) && is_string( $_POST['source_language'] ) ? sanitize_key( wp_unslash( $_POST['source_language'] ) ) : '';
+	$default_language = $data['default'];
+	if (
+		! $default_language
+		|| ! isset( $data['languages'][ $default_language ] )
+		|| ! epc_wizard_is_english_language( $data['languages'][ $default_language ] )
+		|| ! in_array( $default_language, $input, true )
+		|| $default_language !== $source_language
+	) {
+		wp_die( esc_html__( 'Set the Polylang default language to English on this project site, then select it as the source language.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+	$selected = array_values( array_unique( array_intersect( $input, array_keys( $data['languages'] ) ) ) );
+	if ( empty( $selected ) ) {
+		wp_die( esc_html__( 'Select at least one project language.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+	if ( 1 === count( $selected ) ) {
+		wp_die( esc_html__( 'Select at least one translation language in addition to English.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+
+	switch_to_blog( absint( $state['site_id'] ) );
+	update_option( 'epc_project_languages', $selected );
+	update_option( 'epc_project_source_language', $default_language );
+	if ( function_exists( 'pll_set_post_language' ) ) {
+		pll_set_post_language( absint( $state['project_id'] ), $default_language );
+		foreach ( $state['partner_ids'] as $partner_id ) {
+			pll_set_post_language( absint( $partner_id ), $default_language );
+		}
+	}
+	restore_current_blog();
+
+	$state['languages'] = $selected;
+	$state['source_language'] = $default_language;
+	$state['language_names'] = array();
+	foreach ( $selected as $language_slug ) {
+		$state['language_names'][ $language_slug ] = $data['languages'][ $language_slug ]['name'];
+	}
+	$state['step'] = 4;
+	update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
+}
+
+function epc_wizard_partner_email( $partner_id ) {
+	if ( function_exists( 'get_field' ) ) {
+		$email = get_field( 'contact_mail', $partner_id );
+		if ( is_string( $email ) && is_email( $email ) ) {
+			return $email;
+		}
+	}
+	$email = get_post_meta( $partner_id, '_epc_contact_mail', true );
+	return is_string( $email ) && is_email( $email ) ? $email : '';
+}
+
+function epc_wizard_create_partner_accounts() {
+	$state = epc_wizard_get_state();
+	$site_id = isset( $state['site_id'] ) ? absint( $state['site_id'] ) : 0;
+	$assignments = isset( $_POST['partner_language'] ) ? epc_wizard_clean_key_map( wp_unslash( $_POST['partner_language'] ) ) : array();
+	$allowed = isset( $state['languages'] ) && is_array( $state['languages'] ) ? $state['languages'] : array();
+	$valid = array();
+	$emails = array();
+
+	if ( ! $site_id || empty( $state['partner_ids'] ) ) {
+		wp_die( esc_html__( 'Partner records are missing from this wizard.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+
+	switch_to_blog( $site_id );
+	foreach ( $state['partner_ids'] as $partner_id ) {
+		$partner_id = absint( $partner_id );
+		$language   = isset( $assignments[ $partner_id ] ) ? $assignments[ $partner_id ] : '';
+		$email      = epc_wizard_partner_email( $partner_id );
+		if ( ! $email || ! in_array( $language, $allowed, true ) || $language === $state['source_language'] ) {
+			restore_current_blog();
+			wp_die( esc_html__( 'Every partner needs a valid email and exactly one selected non-English project language.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+		}
+		$valid[ $partner_id ] = array(
+			'email'    => $email,
+			'language' => $language,
+		);
+		$emails[] = strtolower( $email );
+	}
+	restore_current_blog();
+
+	if ( count( array_unique( $emails ) ) !== count( $emails ) ) {
+		wp_die( esc_html__( 'A partner email can only be assigned once in this project.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+
+	foreach ( $valid as $partner_id => $assignment ) {
+		$user_id = epc_wizard_provision_translator( $site_id, $partner_id, $assignment['email'], $assignment['language'] );
+		if ( is_wp_error( $user_id ) ) {
+			wp_die( esc_html( $user_id->get_error_message() ), '', array( 'response' => 400 ) );
+		}
+	}
+
+	$state['partner_languages'] = array_map(
+		function ( $assignment ) {
+			return $assignment['language'];
+		},
+		$valid
+	);
+	$state['step'] = 5;
+	update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
+}
+
+function epc_wizard_provision_translator( $site_id, $partner_id, $email, $language ) {
+	switch_to_blog( $site_id );
+	epc_ensure_translator_role();
+
+	$user = get_user_by( 'email', $email );
+	$is_new = false;
+	if ( ! $user ) {
+		$local = strstr( $email, '@', true );
+		$base  = sanitize_user( $local, true );
+		$base  = $base ? $base : 'partner';
+		$login = $base;
+		$suffix = 1;
+		while ( username_exists( $login ) ) {
+			$login = $base . $suffix;
+			++$suffix;
+		}
+		$user_id = wp_insert_user(
+			array(
+				'user_login' => $login,
+				'user_email' => $email,
+				'user_pass'  => wp_generate_password( 40, true, true ),
+				'role'       => 'epc_translator',
+			)
+		);
+		if ( is_wp_error( $user_id ) ) {
+			restore_current_blog();
+			return $user_id;
+		}
+		$is_new = true;
+	} else {
+		$user_id = absint( $user->ID );
+		if ( is_super_admin( $user_id ) ) {
+			restore_current_blog();
+			return new WP_Error( 'epc_translator_super_admin', __( 'A network administrator cannot be restricted to one project language. Use a separate partner account.', 'erasmus-project-core' ) );
+		}
+		if ( is_user_member_of_blog( $user_id, $site_id ) ) {
+			$site_user = new WP_User( $user_id );
+			if ( array( 'epc_translator' ) !== array_values( (array) $site_user->roles ) ) {
+				restore_current_blog();
+				return new WP_Error( 'epc_translator_existing_role', __( 'This email already has another role on the project site. Remove that membership or use a separate account.', 'erasmus-project-core' ) );
+			}
+		} else {
+			$added = add_user_to_blog( $site_id, $user_id, 'epc_translator' );
+			if ( is_wp_error( $added ) ) {
+				restore_current_blog();
+				return $added;
+			}
+		}
+	}
+
+	update_user_meta( $user_id, epc_translator_language_meta_key( $site_id ), $language );
+	epc_wizard_update_field( $partner_id, 'account', $user_id );
+	if ( $is_new ) {
+		wp_new_user_notification( $user_id, null, 'user' );
+	}
+
+	restore_current_blog();
+	return $user_id;
+}
+
+function epc_wizard_finalize_site() {
+	$state = epc_wizard_get_state();
+	$site_id = isset( $state['site_id'] ) ? absint( $state['site_id'] ) : 0;
+	if ( ! $site_id || empty( $state['languages'] ) ) {
+		wp_die( esc_html__( 'The project site or its languages are missing.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+
+	$input = isset( $_POST['epc_palette'] ) && is_array( $_POST['epc_palette'] ) ? wp_unslash( $_POST['epc_palette'] ) : array();
+	$colors = array();
+	foreach ( array( 'primary', 'secondary', 'accent', 'background', 'background_alt', 'text' ) as $key ) {
+		$colors[ $key ] = isset( $input[ $key ] ) && is_string( $input[ $key ] ) ? sanitize_hex_color( $input[ $key ] ) : null;
+		if ( ! $colors[ $key ] ) {
+			wp_die( esc_html__( 'Choose a valid hexadecimal value for each project colour.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+		}
+	}
+	if ( ! epc_is_valid_palette( $colors ) ) {
+		wp_die( esc_html__( 'The selected palette does not meet the WCAG contrast requirements. Adjust the colours before publishing this site.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+
+	switch_to_blog( $site_id );
+	$settings = array_merge( epc_get_settings(), $state['project'], $colors );
+	unset( $settings['site_slug'], $settings['summary'], $settings['coordinator'], $settings['funding'] );
+	$settings['project_name'] = $state['project']['project_name'];
+	$settings['coordinator']  = $state['project']['coordinator'];
+	$settings['funding']      = $state['project']['funding'];
+	$settings = epc_sanitize_settings( $settings );
+	update_option( 'epc_settings', $settings );
+
+	$publish_result = epc_wizard_publish_post( absint( $state['project_id'] ) );
+	if ( is_wp_error( $publish_result ) ) {
+		restore_current_blog();
+		wp_die( esc_html( $publish_result->get_error_message() ), '', array( 'response' => 500 ) );
+	}
+	foreach ( $state['partner_ids'] as $partner_id ) {
+		$publish_result = epc_wizard_publish_post( absint( $partner_id ) );
+		if ( is_wp_error( $publish_result ) ) {
+			restore_current_blog();
+			wp_die( esc_html( $publish_result->get_error_message() ), '', array( 'response' => 500 ) );
+		}
+	}
+	update_option( 'blog_public', 1 );
+	update_blog_status( $site_id, 'public', 1 );
+	if ( 1 !== (int) get_blog_status( $site_id, 'public' ) ) {
+		restore_current_blog();
+		wp_die( esc_html__( 'The project site could not be made public. It remains blocked until this setting is corrected.', 'erasmus-project-core' ), '', array( 'response' => 500 ) );
+	}
+	update_option( 'epc_setup_pending', 0 );
+	restore_current_blog();
+
+	delete_user_meta( get_current_user_id(), epc_wizard_state_key() );
+	return $site_id;
+}
+
+function epc_wizard_form_start( $step ) {
+	echo '<form method="post" action="' . esc_url( network_admin_url( 'admin-post.php' ) ) . '">';
+	echo '<input type="hidden" name="action" value="epc_network_wizard"><input type="hidden" name="epc_step" value="' . esc_attr( $step ) . '">';
+	wp_nonce_field( 'epc_wizard_step_' . $step );
+}
+
+function epc_render_network_wizard() {
+	if ( ! current_user_can( 'manage_network_options' ) ) {
+		return;
+	}
+	$state = epc_wizard_get_state();
+	echo '<div class="wrap"><h1>' . esc_html__( 'Create an Erasmus+ project site', 'erasmus-project-core' ) . '</h1>';
+	if ( isset( $_GET['completed'], $_GET['site_id'] ) ) {
+		$completed_site_id = absint( $_GET['site_id'] );
+		$completed_url = get_site_url( $completed_site_id );
+		echo '<div class="notice notice-success"><p>' . esc_html__( 'Project site setup is complete and the site is public.', 'erasmus-project-core' ) . ' <a href="' . esc_url( $completed_url ) . '">' . esc_html( $completed_url ) . '</a></p></div>';
+	} elseif ( isset( $_GET['updated'] ) ) {
+		echo '<div class="notice notice-success"><p>' . esc_html__( 'Wizard step saved.', 'erasmus-project-core' ) . '</p></div>';
+	}
+
+	if ( empty( $state ) ) {
+		epc_wizard_render_project_step();
+	} elseif ( 2 === (int) $state['step'] ) {
+		epc_wizard_render_partners_step( $state );
+	} elseif ( 3 === (int) $state['step'] ) {
+		epc_wizard_render_languages_step( $state );
+	} elseif ( 4 === (int) $state['step'] ) {
+		epc_wizard_render_accounts_step( $state );
+	} elseif ( 5 === (int) $state['step'] ) {
+		epc_wizard_render_palette_step( $state );
+	} else {
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'A site was created, but wizard setup is incomplete. Retry setup after resolving the reported issue. Keep the site private until the wizard is complete.', 'erasmus-project-core' ) . '</p></div>';
+		if ( ! empty( $state['site_id'] ) && ! empty( $state['project'] ) ) {
+			echo '<form method="post" action="' . esc_url( network_admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="epc_resume_project_setup">';
+			wp_nonce_field( 'epc_resume_project_setup' );
+			submit_button( __( 'Retry project-site setup', 'erasmus-project-core' ) );
+			echo '</form>';
+		}
+	}
+	echo '</div>';
+}
+
+function epc_wizard_render_project_step() {
+	echo '<h2>' . esc_html__( 'Step 1 — Project information (English source)', 'erasmus-project-core' ) . '</h2>';
+	epc_wizard_form_start( 1 );
+	echo '<table class="form-table"><tbody>';
+	$fields = array(
+		'project_name'     => array( __( 'Project name in English', 'erasmus-project-core' ), 'text' ),
+		'site_slug'        => array( __( 'Subdomain slug', 'erasmus-project-core' ), 'text' ),
+		'acronym'          => array( __( 'Acronym', 'erasmus-project-core' ), 'text' ),
+		'agreement_number' => array( __( 'Erasmus+ agreement number', 'erasmus-project-core' ), 'text' ),
+		'programme'        => array( __( 'Programme', 'erasmus-project-core' ), 'text' ),
+		'start_date'       => array( __( 'Start date', 'erasmus-project-core' ), 'date' ),
+		'end_date'         => array( __( 'End date', 'erasmus-project-core' ), 'date' ),
+		'coordinator'      => array( __( 'Coordinator', 'erasmus-project-core' ), 'text' ),
+		'funding'          => array( __( 'Funding information (English)', 'erasmus-project-core' ), 'textarea' ),
+		'summary'          => array( __( 'Project summary (English)', 'erasmus-project-core' ), 'textarea' ),
+	);
+	foreach ( $fields as $key => $field ) {
+		echo '<tr><th scope="row"><label for="epc-project-' . esc_attr( $key ) . '">' . esc_html( $field[0] ) . '</label></th><td>';
+		if ( 'textarea' === $field[1] ) {
+			echo '<textarea class="large-text" rows="4" id="epc-project-' . esc_attr( $key ) . '" name="epc_project[' . esc_attr( $key ) . ']"' . ( 'project_name' === $key ? ' required' : '' ) . '></textarea>';
+		} else {
+			echo '<input class="regular-text" id="epc-project-' . esc_attr( $key ) . '" type="' . esc_attr( $field[1] ) . '" name="epc_project[' . esc_attr( $key ) . ']"' . ( in_array( $key, array( 'project_name', 'site_slug' ), true ) ? ' required' : '' ) . '>';
+			if ( 'site_slug' === $key ) {
+				$network = get_network();
+				echo ' .' . esc_html( $network ? $network->domain : '' );
+			}
+		}
+		echo '</td></tr>';
+	}
+	echo '</tbody></table>';
+	submit_button( __( 'Create private project site', 'erasmus-project-core' ) );
+	echo '</form><p>' . esc_html__( 'The new subsite remains non-public until the final step.', 'erasmus-project-core' ) . '</p>';
+}
+
+function epc_wizard_render_partners_step( $state ) {
+	echo '<h2>' . esc_html__( 'Step 2 — Select partners', 'erasmus-project-core' ) . '</h2>';
+	echo '<p>' . esc_html__( 'The partner API is not connected yet. Enter partner details manually; each partner needs a unique contact email for account creation.', 'erasmus-project-core' ) . '</p>';
+	$site_url = get_site_url( absint( $state['site_id'] ) );
+	echo '<p><a href="' . esc_url( $site_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Open the private project site', 'erasmus-project-core' ) . '</a></p>';
+	epc_wizard_form_start( 2 );
+	echo '<div id="epc-wizard-partners">';
+	echo epc_wizard_partner_row( 0 );
+	echo '</div><p><button type="button" class="button" id="epc-add-partner">' . esc_html__( 'Add another partner', 'erasmus-project-core' ) . '</button></p>';
+	echo '<template id="epc-partner-row-template">' . epc_wizard_partner_row( '__INDEX__' ) . '</template>';
+	submit_button( __( 'Save partners and continue', 'erasmus-project-core' ) );
+	echo '</form>';
+}
+
+function epc_wizard_partner_row( $index ) {
+	ob_start();
+	?>
+	<fieldset class="epc-wizard-partner-row" style="border:1px solid #c3c4c7;padding:1rem;margin:1rem 0">
+		<legend><?php echo esc_html__( 'Partner', 'erasmus-project-core' ); ?></legend>
+		<p><label><?php echo esc_html__( 'Organisation name', 'erasmus-project-core' ); ?><br><input class="regular-text" required name="partners[<?php echo esc_attr( $index ); ?>][name]"></label></p>
+		<p><label><?php echo esc_html__( 'Account email (required)', 'erasmus-project-core' ); ?><br><input class="regular-text" required type="email" name="partners[<?php echo esc_attr( $index ); ?>][email]"></label></p>
+		<p><label><?php echo esc_html__( 'Contact name', 'erasmus-project-core' ); ?><br><input class="regular-text" name="partners[<?php echo esc_attr( $index ); ?>][contact_name]"></label></p>
+		<p><label><?php echo esc_html__( 'Function', 'erasmus-project-core' ); ?><br><input class="regular-text" name="partners[<?php echo esc_attr( $index ); ?>][function]"></label></p>
+		<p><label><?php echo esc_html__( 'Country', 'erasmus-project-core' ); ?><br><input class="regular-text" name="partners[<?php echo esc_attr( $index ); ?>][country]"></label></p>
+		<p><label><?php echo esc_html__( 'Country flag (optional)', 'erasmus-project-core' ); ?><br><select name="partners[<?php echo esc_attr( $index ); ?>][flag_code]"><option value=""><?php echo esc_html__( 'No flag', 'erasmus-project-core' ); ?></option><?php foreach ( epc_partner_flag_choices() as $code => $country ) : ?><option value="<?php echo esc_attr( $code ); ?>"><?php echo esc_html( $country ); ?></option><?php endforeach; ?></select></label></p>
+		<p><label><?php echo esc_html__( 'Website', 'erasmus-project-core' ); ?><br><input class="regular-text" type="url" name="partners[<?php echo esc_attr( $index ); ?>][website]"></label></p>
+		<p><label><?php echo esc_html__( 'Facebook page', 'erasmus-project-core' ); ?><br><input class="regular-text" type="url" name="partners[<?php echo esc_attr( $index ); ?>][facebook_page]"></label></p>
+		<button type="button" class="button-link-delete epc-remove-partner"><?php echo esc_html__( 'Remove partner', 'erasmus-project-core' ); ?></button>
+	</fieldset>
+	<?php
+	return ob_get_clean();
+}
+
+function epc_wizard_render_languages_step( $state ) {
+	$data = epc_wizard_languages_for_site( absint( $state['site_id'] ) );
+	echo '<h2>' . esc_html__( 'Step 3 — Project languages', 'erasmus-project-core' ) . '</h2>';
+	if ( is_wp_error( $data ) || empty( $data['languages'] ) ) {
+		$settings_url = get_admin_url( absint( $state['site_id'] ), 'options-general.php?page=mlang' );
+		$message = is_wp_error( $data ) ? $data->get_error_message() : __( 'Configure Polylang languages on this project site, then return here. Languages are read from this subsite only.', 'erasmus-project-core' );
+		echo '<div class="notice notice-warning"><p>' . esc_html( $message ) . '</p><p><a class="button" href="' . esc_url( $settings_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Configure Polylang on the project site', 'erasmus-project-core' ) . '</a></p></div>';
+		return;
+	}
+	$source_language = $data['default'];
+	if ( ! $source_language || ! isset( $data['languages'][ $source_language ] ) || ! epc_wizard_is_english_language( $data['languages'][ $source_language ] ) ) {
+		echo '<div class="notice notice-error"><p>' . esc_html__( 'Set the Polylang default language to English on the project site before continuing.', 'erasmus-project-core' ) . '</p></div>';
+		return;
+	}
+	echo '<p>' . esc_html__( 'The English default language is the source. Select the languages that this project will use.', 'erasmus-project-core' ) . '</p>';
+	epc_wizard_form_start( 3 );
+	echo '<input type="hidden" name="source_language" value="' . esc_attr( $source_language ) . '">';
+	echo '<fieldset><legend>' . esc_html__( 'Available Polylang languages on this subsite', 'erasmus-project-core' ) . '</legend>';
+	foreach ( $data['languages'] as $slug => $language ) {
+		$checked = $source_language === $slug ? ' checked' : '';
+		$disabled = $source_language === $slug ? ' disabled' : '';
+		echo '<p><label><input type="checkbox" name="languages[]" value="' . esc_attr( $slug ) . '"' . $checked . $disabled . '> ' . esc_html( $language['name'] ) . ' <code>' . esc_html( $slug ) . '</code></label>';
+		if ( $source_language === $slug ) {
+			echo '<input type="hidden" name="languages[]" value="' . esc_attr( $source_language ) . '">';
+		}
+		echo '</p>';
+	}
+	echo '</fieldset>';
+	submit_button( __( 'Save languages and continue', 'erasmus-project-core' ) );
+	echo '</form>';
+}
+
+function epc_wizard_render_accounts_step( $state ) {
+	echo '<h2>' . esc_html__( 'Step 4 — Partner accounts and language assignments', 'erasmus-project-core' ) . '</h2>';
+	echo '<p>' . esc_html__( 'New users receive an account invitation. Existing network users are reused and added only to this project site. Each partner is assigned one language.', 'erasmus-project-core' ) . '</p>';
+	switch_to_blog( absint( $state['site_id'] ) );
+	$partners = array();
+	foreach ( $state['partner_ids'] as $partner_id ) {
+		$partner_id = absint( $partner_id );
+		$partners[] = array(
+			'id'    => $partner_id,
+			'name'  => get_the_title( $partner_id ),
+			'email' => epc_wizard_partner_email( $partner_id ),
+		);
+	}
+	restore_current_blog();
+
+	$languages = array();
+	foreach ( $state['languages'] as $language_slug ) {
+		if ( $language_slug === $state['source_language'] ) {
+			continue;
+		}
+		$languages[ $language_slug ] = isset( $state['language_names'][ $language_slug ] ) ? $state['language_names'][ $language_slug ] : $language_slug;
+	}
+	epc_wizard_form_start( 4 );
+	echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Partner', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Account email', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Translation language', 'erasmus-project-core' ) . '</th></tr></thead><tbody>';
+	foreach ( $partners as $partner ) {
+		echo '<tr><td>' . esc_html( $partner['name'] ) . '</td><td>' . esc_html( $partner['email'] ) . '</td><td><select required name="partner_language[' . esc_attr( $partner['id'] ) . ']"><option value="">' . esc_html__( 'Select a language', 'erasmus-project-core' ) . '</option>';
+		foreach ( $languages as $slug => $label ) {
+			echo '<option value="' . esc_attr( $slug ) . '">' . esc_html( $label ) . '</option>';
+		}
+		echo '</select></td></tr>';
+	}
+	echo '</tbody></table>';
+	if ( empty( $languages ) ) {
+		echo '<p class="notice notice-error">' . esc_html__( 'Add at least one target language other than English before assigning translators.', 'erasmus-project-core' ) . '</p>';
+	}
+	if ( empty( $languages ) ) {
+		echo '<p><button class="button button-primary" type="submit" disabled>' . esc_html__( 'Create partner accounts and continue', 'erasmus-project-core' ) . '</button></p>';
+	} else {
+		submit_button( __( 'Create partner accounts and continue', 'erasmus-project-core' ) );
+	}
+	echo '</form>';
+}
+
+function epc_wizard_render_palette_step( $state ) {
+	echo '<h2>' . esc_html__( 'Step 5 — Project colours', 'erasmus-project-core' ) . '</h2>';
+	echo '<p>' . esc_html__( 'The project site will become public after this step. Colours are checked for contrast before saving.', 'erasmus-project-core' ) . '</p>';
+	epc_wizard_form_start( 5 );
+	$labels = array(
+		'primary'        => __( 'Primary', 'erasmus-project-core' ),
+		'secondary'      => __( 'Secondary', 'erasmus-project-core' ),
+		'accent'         => __( 'Accent', 'erasmus-project-core' ),
+		'background'     => __( 'Main background', 'erasmus-project-core' ),
+		'background_alt' => __( 'Alternative background', 'erasmus-project-core' ),
+		'text'            => __( 'Main text', 'erasmus-project-core' ),
+	);
+	echo '<table class="form-table"><tbody>';
+	foreach ( $labels as $key => $label ) {
+		$value = epc_default_settings()[ $key ];
+		echo '<tr><th scope="row"><label for="epc-palette-' . esc_attr( $key ) . '">' . esc_html( $label ) . '</label></th><td><input type="color" id="epc-palette-' . esc_attr( $key ) . '" name="epc_palette[' . esc_attr( $key ) . ']" value="' . esc_attr( $value ) . '"></td></tr>';
+	}
+	echo '</tbody></table>';
+	submit_button( __( 'Publish the project site', 'erasmus-project-core' ) );
+	echo '</form>';
+}
+
+function epc_wizard_publish_post( $post_id ) {
+	$post = get_post( $post_id );
+	if ( ! $post ) {
+		return new WP_Error( 'epc_missing_content', __( 'A project or partner record could not be found while publishing the site.', 'erasmus-project-core' ) );
+	}
+	if ( 'publish' === $post->post_status ) {
+		return true;
+	}
+	$result = wp_update_post(
+		array(
+			'ID'          => absint( $post_id ),
+			'post_status' => 'publish',
+		),
+		true
+	);
+	return is_wp_error( $result ) ? $result : ( $result ? true : new WP_Error( 'epc_publish_failed', __( 'A project or partner record could not be published.', 'erasmus-project-core' ) ) );
+}
+
+function epc_block_pending_project_site() {
+	if ( ! get_option( 'epc_setup_pending' ) || current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	wp_die(
+		esc_html__( 'This project site is being configured and is not public yet.', 'erasmus-project-core' ),
+		esc_html__( 'Project site setup', 'erasmus-project-core' ),
+		array( 'response' => 503 )
+	);
+}
+add_action( 'template_redirect', 'epc_block_pending_project_site', 0 );
+
+function epc_block_pending_project_admin() {
+	if ( get_option( 'epc_setup_pending' ) && ! current_user_can( 'manage_options' ) && ! wp_doing_ajax() ) {
+		wp_die(
+			esc_html__( 'This project site is being configured. Please wait for the site administrator to finish setup.', 'erasmus-project-core' ),
+			esc_html__( 'Project site setup', 'erasmus-project-core' ),
+			array( 'response' => 503 )
+		);
+	}
+}
+add_action( 'admin_init', 'epc_block_pending_project_admin', 0 );
+
+function epc_block_pending_project_rest( $result ) {
+	if ( get_option( 'epc_setup_pending' ) && ! current_user_can( 'manage_options' ) ) {
+		return new WP_Error(
+			'epc_site_setup_pending',
+			__( 'This project site is being configured and is not public yet.', 'erasmus-project-core' ),
+			array( 'status' => 503 )
+		);
+	}
+	return $result;
+}
+add_filter( 'rest_pre_dispatch', 'epc_block_pending_project_rest', 10, 1 );

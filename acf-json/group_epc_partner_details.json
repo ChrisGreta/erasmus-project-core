@@ -1,7 +1,70 @@
 {
-  "key": "group_epc_partner_details",
-  "title": "Partner details",
+  "key": "group_65e718f3edc99",
+  "title": "Partners Informations",
   "fields": [
+    {
+      "key": "field_65e718f4f42e6",
+      "label": "Account",
+      "name": "account",
+      "type": "user",
+      "instructions": "Partner user account on this project site.",
+      "required": 0,
+      "role": "",
+      "return_format": "array",
+      "multiple": 0,
+      "allow_null": 1
+    },
+    {
+      "key": "field_65e7192dc2ff7",
+      "label": "Contact name",
+      "name": "contact-name",
+      "type": "text",
+      "required": 0,
+      "default_value": "",
+      "maxlength": "",
+      "placeholder": "",
+      "prepend": "",
+      "append": ""
+    },
+    {
+      "key": "field_65e71d06bf391",
+      "label": "Function",
+      "name": "function",
+      "type": "text",
+      "required": 0,
+      "default_value": "",
+      "maxlength": "",
+      "placeholder": "",
+      "prepend": "",
+      "append": ""
+    },
+    {
+      "key": "field_65e71950c2ff8",
+      "label": "Contact mail",
+      "name": "contact_mail",
+      "type": "email",
+      "required": 0,
+      "default_value": "",
+      "placeholder": ""
+    },
+    {
+      "key": "field_65e71990c2ff9",
+      "label": "Website",
+      "name": "website",
+      "type": "url",
+      "required": 0,
+      "default_value": "",
+      "placeholder": ""
+    },
+    {
+      "key": "field_65e71cf0bf390",
+      "label": "Facebook Page",
+      "name": "facebook_page",
+      "type": "url",
+      "required": 0,
+      "default_value": "",
+      "placeholder": ""
+    },
     {
       "key": "field_epc_partner_logo",
       "label": "Partner logo",
@@ -34,13 +97,38 @@
       "append": ""
     },
     {
-      "key": "field_epc_partner_website",
-      "label": "Website",
-      "name": "website",
-      "type": "url",
+      "key": "field_epc_partner_flag_code",
+      "label": "Country flag",
+      "name": "flag_code",
+      "type": "select",
+      "instructions": "Select an ISO country code to use a local flag icon. The custom SVG field below overrides this flag.",
       "required": 0,
+      "choices": {},
       "default_value": "",
-      "placeholder": ""
+      "allow_null": 1,
+      "multiple": 0,
+      "ui": 1,
+      "ajax": 0,
+      "return_format": "value",
+      "placeholder": "Select a country"
+    },
+    {
+      "key": "field_65e732874dea4",
+      "label": "Flag SVG",
+      "name": "flag-svg",
+      "type": "image",
+      "instructions": "SVG uploads depend on the site's media security policy.",
+      "required": 0,
+      "return_format": "url",
+      "library": "all",
+      "preview_size": "medium",
+      "min_width": "",
+      "min_height": "",
+      "min_size": "",
+      "max_width": "",
+      "max_height": "",
+      "max_size": "",
+      "mime_types": ""
     }
   ],
   "location": [
@@ -48,7 +136,7 @@
       {
         "param": "post_type",
         "operator": "==",
-        "value": "epc_partner"
+        "value": "partner"
       }
     ]
   ],
@@ -61,5 +149,5 @@
   "active": true,
   "description": "",
   "show_in_rest": 0,
-  "modified": 1767225600
+  "modified": 1797851000
 }

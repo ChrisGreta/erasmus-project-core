@@ -22,6 +22,9 @@ function sanitize_text_field( $value ) {
 function sanitize_textarea_field( $value ) {
 	return trim( $value );
 }
+function sanitize_key( $value ) {
+	return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $value ) );
+}
 function sanitize_hex_color( $value ) {
 	return is_string( $value ) && preg_match( '/^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/', $value ) ? $value : null;
 }
@@ -38,11 +41,19 @@ function add_settings_error( $setting, $code, $message, $type = 'error' ) {
 function __( $text ) {
 	return $text;
 }
+function wp_get_countries() {
+	return array(
+		'DE' => 'Germany',
+		'FR' => 'France',
+	);
+}
 
 define( 'EPC_PATH', dirname( __DIR__ ) . DIRECTORY_SEPARATOR );
 require EPC_PATH . 'includes/settings.php';
 require EPC_PATH . 'includes/acf-fields.php';
+require EPC_PATH . 'includes/flags.php';
 require EPC_PATH . 'includes/post-types.php';
+require EPC_PATH . 'includes/wizard.php';
 
 function epc_test_assert( $condition, $message ) {
 	global $epc_test_count;
@@ -55,6 +66,15 @@ function epc_test_assert( $condition, $message ) {
 
 $epc_test_count = 0;
 $defaults = epc_default_settings();
+epc_test_assert( epc_is_valid_palette( $defaults ), 'default palette passes the wizard validation' );
+epc_test_assert( ! epc_is_valid_palette( array_merge( $defaults, array( 'primary' => '#FFFFFF' ) ) ), 'low-contrast palette fails the wizard validation' );
+epc_test_assert( epc_wizard_is_english_language( array( 'locale' => 'en_US' ) ), 'English locale can be the source language' );
+epc_test_assert( ! epc_wizard_is_english_language( array( 'locale' => 'fr_FR' ) ), 'non-English locale cannot be the source language' );
+epc_test_assert( array( 'fr', 'de' ) === epc_wizard_clean_key_list( array( 'fr', array( 'bad' ), 'de', 'fr' ) ), 'language list input ignores nested values and duplicates' );
+epc_test_assert( array( 12 => 'fr' ) === epc_wizard_clean_key_map( array( '12' => 'fr', 'bad' => array( 'de' ) ) ), 'partner language assignments accept only scalar values' );
+epc_test_assert( 'fr' === epc_valid_partner_flag_code( 'FR' ), 'ISO country code resolves to a bundled flag asset' );
+epc_test_assert( '' === epc_valid_partner_flag_code( '../fr' ), 'invalid path is rejected as a flag code' );
+epc_test_assert( isset( epc_partner_flag_choices()['fr'] ), 'flag choices include a localized country label' );
 epc_test_assert( epc_contrast_ratio( $defaults['text'], $defaults['background'] ) >= 4.5, 'default text/background contrast' );
 epc_test_assert( epc_contrast_ratio( $defaults['text'], $defaults['background_alt'] ) >= 4.5, 'default text/alternate background contrast' );
 epc_test_assert( epc_contrast_ratio( $defaults['primary'], $defaults['background'] ) >= 4.5, 'default primary/background contrast' );

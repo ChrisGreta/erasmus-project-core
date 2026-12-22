@@ -286,7 +286,7 @@ function epc_project_logo_shortcode() {
 add_shortcode( 'epc_project_logo', 'epc_project_logo_shortcode' );
 
 function epc_partner_logo_shortcode() {
-	return epc_content_logo_shortcode( 'epc_partner' );
+	return epc_content_logo_shortcode( 'partner' );
 }
 add_shortcode( 'epc_partner_logo', 'epc_partner_logo_shortcode' );
 
@@ -328,21 +328,45 @@ add_shortcode( 'epc_project_details', 'epc_project_details_shortcode' );
 
 function epc_partner_details_shortcode() {
 	$post_id = get_the_ID();
-	if ( ! $post_id || 'epc_partner' !== get_post_type( $post_id ) ) {
+	if ( ! $post_id || 'partner' !== get_post_type( $post_id ) ) {
 		return '';
 	}
 	$country = epc_get_content_value( $post_id, 'country', 'country' );
 	$website = epc_valid_social_url( epc_get_content_value( $post_id, 'website', 'website' ) );
+	$facebook = epc_valid_social_url( epc_get_content_value( $post_id, 'facebook_page', 'facebook_page' ) );
+	$contact = epc_get_content_value( $post_id, 'contact-name', 'contact-name' );
+	$function = epc_get_content_value( $post_id, 'function', 'function' );
 	$output  = '';
+	$flag = epc_partner_flag_shortcode_for_post( $post_id );
 	if ( $country ) {
-		$output .= '<p><strong>' . esc_html__( 'Country', 'erasmus-project-core' ) . ':</strong> ' . esc_html( $country ) . '</p>';
+		$output .= '<p class="epc-partner-country">' . $flag . '<strong>' . esc_html__( 'Country', 'erasmus-project-core' ) . ':</strong> ' . esc_html( $country ) . '</p>';
+	} elseif ( $flag ) {
+		$output .= '<p class="epc-partner-country">' . $flag . '</p>';
+	}
+	if ( $contact ) {
+		$output .= '<p><strong>' . esc_html__( 'Contact', 'erasmus-project-core' ) . ':</strong> ' . esc_html( $contact );
+		if ( $function ) {
+			$output .= ' <span>(' . esc_html( $function ) . ')</span>';
+		}
+		$output .= '</p>';
 	}
 	if ( $website ) {
 		$output .= '<p><a href="' . esc_url( $website ) . '" rel="noopener noreferrer">' . esc_html__( 'Visit partner website', 'erasmus-project-core' ) . '</a></p>';
 	}
+	if ( $facebook ) {
+		$output .= '<p><a href="' . esc_url( $facebook ) . '" rel="noopener noreferrer">' . esc_html__( 'Partner Facebook page', 'erasmus-project-core' ) . '</a></p>';
+	}
 	return $output;
 }
 add_shortcode( 'epc_partner_details', 'epc_partner_details_shortcode' );
+
+function epc_partner_flag_shortcode_for_post( $post_id ) {
+	$current_post_id = get_the_ID();
+	if ( (int) $current_post_id !== (int) $post_id ) {
+		return '';
+	}
+	return epc_partner_flag_shortcode();
+}
 
 function epc_deliverable_resources_shortcode() {
 	$post_id = get_the_ID();

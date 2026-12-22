@@ -16,7 +16,7 @@ function epc_register_post_types() {
 			'singular_name' => __( 'Project', 'erasmus-project-core' ),
 			'menu_icon'     => 'dashicons-portfolio',
 		),
-		'epc_partner' => array(
+		'partner' => array(
 			'name'          => __( 'Partners', 'erasmus-project-core' ),
 			'singular_name' => __( 'Partner', 'erasmus-project-core' ),
 			'menu_icon'     => 'dashicons-groups',
@@ -30,7 +30,7 @@ function epc_register_post_types() {
 
 	$slugs = array(
 		'epc_project'     => 'projects',
-		'epc_partner'     => 'partners',
+		'partner'         => 'partners',
 		'epc_deliverable' => 'deliverables',
 	);
 	foreach ( $types as $post_type => $labels ) {
@@ -64,7 +64,7 @@ function epc_register_post_types() {
 add_action( 'init', 'epc_register_post_types' );
 
 function epc_polylang_register_content_types( $post_types, $is_settings ) {
-	$content_types = array( 'epc_project', 'epc_partner', 'epc_deliverable' );
+	$content_types = array( 'epc_project', 'partner', 'epc_deliverable' );
 	foreach ( $content_types as $post_type ) {
 		if ( $is_settings ) {
 			unset( $post_types[ $post_type ] );
@@ -88,9 +88,14 @@ function epc_content_fields() {
 			'funding'          => array( 'label' => __( 'Funding', 'erasmus-project-core' ), 'type' => 'textarea' ),
 			'website'          => array( 'label' => __( 'Project website', 'erasmus-project-core' ), 'type' => 'url' ),
 		),
-		'epc_partner'     => array(
-			'country' => array( 'label' => __( 'Country', 'erasmus-project-core' ), 'type' => 'text' ),
-			'website' => array( 'label' => __( 'Website', 'erasmus-project-core' ), 'type' => 'url' ),
+		'partner'         => array(
+			'country'       => array( 'label' => __( 'Country', 'erasmus-project-core' ), 'type' => 'text' ),
+			'flag_code'     => array( 'label' => __( 'Country flag (ISO code)', 'erasmus-project-core' ), 'type' => 'text' ),
+			'contact-name'  => array( 'label' => __( 'Contact name', 'erasmus-project-core' ), 'type' => 'text' ),
+			'function'      => array( 'label' => __( 'Function', 'erasmus-project-core' ), 'type' => 'text' ),
+			'contact_mail'  => array( 'label' => __( 'Contact email', 'erasmus-project-core' ), 'type' => 'email' ),
+			'website'       => array( 'label' => __( 'Website', 'erasmus-project-core' ), 'type' => 'url' ),
+			'facebook_page' => array( 'label' => __( 'Facebook page', 'erasmus-project-core' ), 'type' => 'url' ),
 		),
 		'epc_deliverable' => array(
 			'deliverable_type' => array( 'label' => __( 'Deliverable type', 'erasmus-project-core' ), 'type' => 'text' ),
@@ -132,6 +137,12 @@ function epc_render_native_meta_box( $post ) {
 		echo '<p><label for="epc-' . esc_attr( $key ) . '">' . esc_html( $field['label'] ) . '</label><br>';
 		if ( 'textarea' === $field['type'] ) {
 			echo '<textarea class="widefat" rows="3" id="epc-' . esc_attr( $key ) . '" name="epc_fields[' . esc_attr( $key ) . ']">' . esc_textarea( $value ) . '</textarea>';
+		} elseif ( 'flag_code' === $key ) {
+			echo '<select class="widefat" id="epc-' . esc_attr( $key ) . '" name="epc_fields[' . esc_attr( $key ) . ']"><option value="">' . esc_html__( 'No flag', 'erasmus-project-core' ) . '</option>';
+			foreach ( epc_partner_flag_choices() as $code => $country ) {
+				echo '<option value="' . esc_attr( $code ) . '"' . selected( $value, $code, false ) . '>' . esc_html( $country ) . '</option>';
+			}
+			echo '</select>';
 		} else {
 			echo '<input class="widefat" type="' . esc_attr( $field['type'] ) . '" id="epc-' . esc_attr( $key ) . '" name="epc_fields[' . esc_attr( $key ) . ']" value="' . esc_attr( $value ) . '">';
 		}
@@ -162,6 +173,8 @@ function epc_save_content_details( $post_id ) {
 			$value = sanitize_textarea_field( $value );
 		} elseif ( 'url' === $field['type'] ) {
 			$value = esc_url_raw( $value, array( 'http', 'https' ) );
+		} elseif ( 'email' === $field['type'] ) {
+			$value = sanitize_email( $value );
 		} elseif ( 'number' === $field['type'] ) {
 			$value = absint( $value );
 			if ( 'project_id' === $key && 'epc_project' !== get_post_type( $value ) ) {
@@ -172,6 +185,8 @@ function epc_save_content_details( $post_id ) {
 			}
 		} elseif ( 'date' === $field['type'] ) {
 			$value = epc_is_valid_date( $value ) ? $value : '';
+		} elseif ( 'flag_code' === $key ) {
+			$value = epc_valid_partner_flag_code( $value );
 		} else {
 			$value = sanitize_text_field( $value );
 		}

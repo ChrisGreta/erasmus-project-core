@@ -46,6 +46,37 @@ function epc_get_settings() {
 	return wp_parse_args( get_option( 'epc_settings', array() ), epc_default_settings() );
 }
 
+function epc_palette_contrast_pairs( $colors ) {
+	return array(
+		array( $colors['text'], $colors['background'], 4.5 ),
+		array( $colors['text'], $colors['background_alt'], 4.5 ),
+		array( $colors['primary'], $colors['background'], 4.5 ),
+		array( $colors['primary'], $colors['background_alt'], 4.5 ),
+		array( $colors['primary'], '#FFFFFF', 4.5 ),
+		array( $colors['secondary'], '#FFFFFF', 4.5 ),
+		array( $colors['accent'], $colors['secondary'], 3 ),
+		array( $colors['accent'], $colors['text'], 4.5 ),
+	);
+}
+
+function epc_is_valid_palette( $colors ) {
+	$keys = array( 'primary', 'secondary', 'accent', 'background', 'background_alt', 'text' );
+	if ( ! is_array( $colors ) ) {
+		return false;
+	}
+	foreach ( $keys as $key ) {
+		if ( empty( $colors[ $key ] ) || ! sanitize_hex_color( $colors[ $key ] ) ) {
+			return false;
+		}
+	}
+	foreach ( epc_palette_contrast_pairs( $colors ) as $pair ) {
+		if ( epc_contrast_ratio( $pair[0], $pair[1] ) < $pair[2] ) {
+			return false;
+		}
+	}
+	return true;
+}
+
 function epc_sanitize_settings( $input ) {
 	$input    = is_array( $input ) ? $input : array();
 	$defaults = epc_default_settings();
@@ -77,25 +108,12 @@ function epc_sanitize_settings( $input ) {
 		$output[ $key ] = $color ? $color : $defaults[ $key ];
 	}
 
-	$contrast_pairs = array(
-		array( $output['text'], $output['background'], 4.5 ),
-		array( $output['text'], $output['background_alt'], 4.5 ),
-		array( $output['primary'], $output['background'], 4.5 ),
-		array( $output['primary'], $output['background_alt'], 4.5 ),
-		array( $output['primary'], '#FFFFFF', 4.5 ),
-		array( $output['secondary'], '#FFFFFF', 4.5 ),
-		array( $output['accent'], $output['secondary'], 3 ),
-		array( $output['accent'], $output['text'], 4.5 ),
-	);
-	foreach ( $contrast_pairs as $pair ) {
-		if ( epc_contrast_ratio( $pair[0], $pair[1] ) < $pair[2] ) {
-			$previous = epc_get_settings();
-			foreach ( array( 'primary', 'secondary', 'accent', 'background', 'background_alt', 'text' ) as $key ) {
-				$output[ $key ] = $previous[ $key ];
-			}
-			add_settings_error( 'epc_settings', 'epc_palette_contrast', __( 'The palette was not saved because one or more colour combinations do not meet the WCAG AA contrast target (4.5:1 for text, 3:1 for social icons). The previous palette was kept.', 'erasmus-project-core' ), 'error' );
-			break;
+	if ( ! epc_is_valid_palette( $output ) ) {
+		$previous = epc_get_settings();
+		foreach ( array( 'primary', 'secondary', 'accent', 'background', 'background_alt', 'text' ) as $key ) {
+			$output[ $key ] = $previous[ $key ];
 		}
+		add_settings_error( 'epc_settings', 'epc_palette_contrast', __( 'The palette was not saved because one or more colour combinations do not meet the WCAG AA contrast target (4.5:1 for text, 3:1 for social icons). The previous palette was kept.', 'erasmus-project-core' ), 'error' );
 	}
 
 	return $output;
