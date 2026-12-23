@@ -1,5 +1,8 @@
 # Journal des versions
 
+## 1.2.1 – 23/12/2026
+- Correctif critique : apostrophe non échappée dans le bouton Supprimer des cartes Kanban qui provoquait une erreur fatale PHP sur tout le site.
+
 ## 1.2.0 – 23/12/2026
 - Import JSON idempotent d'un handbook : projet, réglages, langues, partenaires, livrables datés et cartes avec checklists.
 - Exemple WE-NET complet avec 5 partenaires, 12 livrables et 47 cartes.

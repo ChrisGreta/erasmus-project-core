@@ -439,7 +439,7 @@ function epc_render_kanban_card( $card_id ) {
 	if ( $manage ) {
 		$edit_url = add_query_arg( array( 'page' => 'epc-kanban', 'card' => $card_id ), admin_url( 'admin.php' ) );
 		$delete_url = wp_nonce_url( admin_url( 'admin-post.php?action=epc_kanban_delete_card&card=' . $card_id ), 'epc_kanban_delete_card_' . $card_id );
-		echo '<div class="epc-card-actions"><a class="button button-small" href="' . esc_url( $edit_url ) . '">' . esc_html__( 'Edit', 'erasmus-project-core' ) . '</a> <a class="button button-small epc-delete-card" style="color:#b32d2e" href="' . esc_url( $delete_url ) . '" onclick="return confirm('' . esc_js( __( 'Delete this card and its checklist?', 'erasmus-project-core' ) ) . '');">' . esc_html__( 'Delete', 'erasmus-project-core' ) . '</a></div>';
+		echo '<div class="epc-card-actions"><a class="button button-small" href="' . esc_url( $edit_url ) . '">' . esc_html__( 'Edit', 'erasmus-project-core' ) . '</a> <a class="button button-small epc-delete-card" style="color:#b32d2e" href="' . esc_url( $delete_url ) . '" onclick="return confirm(\'' . esc_js( __( 'Delete this card and its checklist?', 'erasmus-project-core' ) ) . '\');">' . esc_html__( 'Delete', 'erasmus-project-core' ) . '</a></div>';
 	}
 	echo '</article>';
 }
