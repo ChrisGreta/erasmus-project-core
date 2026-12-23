@@ -1,6 +1,6 @@
 .epc-kanban-wrap .epc-kanban-intro{max-width:960px;color:#50575e}
 .epc-kanban-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:1rem 0}
-.epc-kanban-toolbar .epc-deck-import-form{display:flex;align-items:center;gap:6px;margin:0}
+.epc-kanban-toolbar .epc-deck-import-form,.epc-kanban-toolbar .epc-handbook-import-form{display:flex;align-items:center;gap:6px;margin:0}
 .epc-kanban-board{display:flex;gap:16px;align-items:flex-start;overflow-x:auto;padding-bottom:1rem}
 .epc-kanban-column{flex:0 0 320px;width:320px;background:#f6f7f7;border:1px solid #dcdcde;border-radius:8px;display:flex;flex-direction:column;max-height:calc(100vh - 230px)}
 .epc-kanban-column-trad{border-color:#c3a34d;background:#fffaf0}

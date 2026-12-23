@@ -16,3 +16,9 @@ La documentation complète est dans le dépôt du thème, `erasmus-project-unive
 - **Nextcloud Deck** : export JSON depuis le tableau (projet → board, livrables → piles, cartes → cartes, statut → étiquette, checklists → items Deck) et import JSON idempotent par identifiant externe. Une table de correspondance compte WordPress → identifiant Nextcloud est disponible sous le bouton d'export ; les emails/logins WordPress sont aussi exportés dans les métadonnées pour faciliter le rapprochement.
 
 Les fichiers PHP, CSS et JS ajoutés sont chargés par le plugin ; aucune table personnalisée n'est créée (les cartes sont des contenus internes `epc_card`).
+
+## Import JSON d'un handbook (1.2.0)
+
+Le bouton **Import handbook JSON** du tableau Kanban charge un fichier JSON idempotent contenant le projet, ses partenaires, ses livrables et leurs cartes. Les clés `key` des partenaires et livrables et l'identifiant `handbook:projet:livrable:tâche` des cartes permettent de relancer l'import pour mettre à jour sans créer de doublon. Les dates de livrables et les échéances des cartes sont contrôlées ; WP1 reste exclu du Kanban. Un exemple complet figure dans `examples/we-net-project.json`.
+
+Structure attendue : `project` (titre, sigle, dates, coordinateur, description, résumé, site), `settings` et `languages` facultatifs, `partners` avec `key`, `title`, `country`, `flag_code`, coordonnées et langues, puis `deliverables` avec `key`, `title`, `description`, `start_date`, `end_date`, `work_package`, `deliverable_type` et `tasks` (titre, description, statut, échéance, partenaire, checklist).

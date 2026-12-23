@@ -1,0 +1,844 @@
+{
+  "format": "erasmus-project-handbook",
+  "version": "1.0",
+  "project": {
+    "key": "we-net",
+    "title": "WE-NET — Ways to Employment through Networked Education and Training",
+    "acronym": "WE-NET",
+    "programme": "Erasmus+ Cooperation partnership in vocational education and training",
+    "coordinator": "Greta Auvergne",
+    "website": "http://we-net.training",
+    "start_date": "2026-11-01",
+    "end_date": "2028-10-30",
+    "summary": "24-month Erasmus+ cooperation partnership connecting vocational education and training, prisons and employers across France, Spain, Austria and Italy.",
+    "description": "WE-NET (Ways to Employment through Networked Education and Training) is a cooperation partnership in vocational education and training running from 1 November 2026 to 30 October 2028. It prepares trainers and operators to work in prison contexts, supports people in custody with job orientation, wellbeing and learning-to-learn modules, and prepares inclusive workplaces through learning on the job.",
+    "languages": [
+      "en",
+      "fr",
+      "de",
+      "es",
+      "ca"
+    ],
+    "source_language": "en",
+    "contact": {
+      "name": "Pierre Carrolaggi",
+      "email": "pierre.carrolaggi@ac-clermont.fr"
+    }
+  },
+  "languages": [
+    "en",
+    "fr",
+    "de",
+    "es",
+    "ca"
+  ],
+  "source_language": "en",
+  "partners": [
+    {
+      "key": "p1-greta",
+      "title": "Greta Auvergne",
+      "acronym": "Greta",
+      "country": "France",
+      "flag_code": "fr",
+      "website": "https://www.greta-auvergne.fr",
+      "contact_name": "Pierre Carrolaggi",
+      "contact_email": "pierre.carrolaggi@ac-clermont.fr"
+    },
+    {
+      "key": "p2-fes",
+      "title": "Fundación Eusebio Sacristán para el desarrollo del deporte",
+      "acronym": "FES",
+      "country": "Spain",
+      "flag_code": "es"
+    },
+    {
+      "key": "p3-richtungswechsel",
+      "title": "Richtungswechsel - Verein zur Förderung der Resozialisierung von Straftäter:innen",
+      "acronym": "Richtungswechsel",
+      "country": "Austria",
+      "flag_code": "at"
+    },
+    {
+      "key": "p4-cire",
+      "title": "Centre d'Iniciatives per a la Reinserció",
+      "acronym": "CIRE",
+      "country": "Spain",
+      "flag_code": "es"
+    },
+    {
+      "key": "p5-lazzarelle",
+      "title": "Lazzarelle Cooperativa Sociale",
+      "acronym": "Lazzarelle",
+      "country": "Italy",
+      "flag_code": "it"
+    }
+  ],
+  "deliverables": [
+    {
+      "key": "wp2-module-1-prison-context",
+      "work_package": 2,
+      "type": "training_module",
+      "title": "WP2 Module 1 — Preparing trainers and other operators to work in a prison context",
+      "summary": "15-hour train-the-trainer module led by CIRE, validated by an open badge.",
+      "description": "Module 1 prepares trainers, facilitators and social workers to operate in a prison context. It is a 15-hour module for face-to-face or online learning, validated by an open badge.",
+      "start_date": "2026-11-01",
+      "end_date": "2027-10-29",
+      "tasks": [
+        {
+          "key": "needs-outcomes",
+          "title": "Draft module 1 outline and learning outcomes",
+          "description": "CIRE drafts the module structure from partners' national context inputs and existing resources.",
+          "status": "todo",
+          "due": "2027-01-31",
+          "partner_key": "p4-cire",
+          "checklist": [
+            "Needs analysis across partner countries",
+            "Learning outcomes validated by the partnership",
+            "Draft 15-hour agenda shared"
+          ]
+        },
+        {
+          "key": "trainer-guide",
+          "title": "Produce module 1 trainer guide and activities",
+          "description": "Write trainer notes, practical activities and assessment evidence for prison-context trainers.",
+          "status": "todo",
+          "due": "2027-04-30",
+          "partner_key": "p4-cire",
+          "checklist": [
+            "Trainer notes",
+            "Practical activities",
+            "Assessment evidence"
+          ]
+        },
+        {
+          "key": "partners-review",
+          "title": "Review and validate module 1 with partners",
+          "description": "Collect partner feedback and finalise the European model before translation.",
+          "status": "todo",
+          "due": "2027-06-30",
+          "partner_key": "p4-cire",
+          "checklist": [
+            "Comments from all partners addressed",
+            "Final English master approved"
+          ]
+        },
+        {
+          "key": "localise",
+          "title": "Translate and localise module 1 for all project languages",
+          "description": "Prepare French, German, Spanish and Catalan versions, allowing local adaptations.",
+          "status": "todo",
+          "due": "2027-09-15",
+          "partner_key": "p4-cire",
+          "checklist": [
+            "English master final",
+            "French version",
+            "German version",
+            "Spanish version",
+            "Catalan version"
+          ]
+        },
+        {
+          "key": "publish",
+          "title": "Publish module 1 on the website with open badge",
+          "description": "Deliver the final 15-hour module and reference it in the online catalogue.",
+          "status": "todo",
+          "due": "2027-10-15",
+          "partner_key": "p4-cire",
+          "checklist": [
+            "PDF version ready",
+            "Open badge configured",
+            "Published on project website"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "wp2-module-2-skills-assessment",
+      "work_package": 2,
+      "type": "training_module",
+      "title": "WP2 Module 2 — Making skills assessment and job orientation a tool of empowerment",
+      "summary": "Module led by Lazzarelle on skills assessment and job orientation as empowerment tools.",
+      "description": "Module 2 develops methods and resources to make skills assessment and job orientation a tool of empowerment for people in custody.",
+      "start_date": "2026-11-01",
+      "end_date": "2027-10-29",
+      "tasks": [
+        {
+          "key": "outline",
+          "title": "Draft module 2 outline and learning outcomes",
+          "description": "Lazzarelle defines the 15-hour learning sequence and assessment approach.",
+          "status": "todo",
+          "due": "2027-02-15",
+          "partner_key": "p5-lazzarelle",
+          "checklist": [
+            "Skills assessment methods mapped",
+            "Learning outcomes defined",
+            "15-hour programme agreed"
+          ]
+        },
+        {
+          "key": "resources",
+          "title": "Develop assessment and job orientation resources",
+          "description": "Create practical tools to identify informal competences and improve self-efficacy.",
+          "status": "todo",
+          "due": "2027-05-15",
+          "partner_key": "p5-lazzarelle",
+          "checklist": [
+            "Informal competence inventory",
+            "Job orientation activities",
+            "Practical job-seeking exercises"
+          ]
+        },
+        {
+          "key": "cotraining",
+          "title": "Prepare 2-day co-training session for module 2",
+          "description": "Prepare the face-to-face co-training session in Italy and gather partner contributions.",
+          "status": "todo",
+          "due": "2027-06-15",
+          "partner_key": "p5-lazzarelle",
+          "checklist": [
+            "Session plan",
+            "Materials for participants",
+            "Facilitator brief"
+          ]
+        },
+        {
+          "key": "localise",
+          "title": "Translate and localise module 2",
+          "description": "Produce the final multilingual versions and local adaptations.",
+          "status": "todo",
+          "due": "2027-09-30",
+          "partner_key": "p5-lazzarelle",
+          "checklist": [
+            "English master",
+            "French version",
+            "German version",
+            "Spanish version",
+            "Catalan version"
+          ]
+        },
+        {
+          "key": "publish",
+          "title": "Publish module 2 on the website with open badge",
+          "description": "Deliver the final 15-hour module and reference it in the online catalogue.",
+          "status": "todo",
+          "due": "2027-10-20",
+          "partner_key": "p5-lazzarelle",
+          "checklist": [
+            "PDF version ready",
+            "Open badge configured",
+            "Published on project website"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "wp2-module-3-wellbeing",
+      "work_package": 2,
+      "type": "training_module",
+      "title": "WP2 Module 3 — Including wellbeing as a pre-condition for successful VET",
+      "summary": "Module led by FES on health, nutrition, sport and social skills as prerequisites for learning.",
+      "description": "Module 3 prepares trainers and prison educators to include wellbeing as a prerequisite for participation in VET.",
+      "start_date": "2026-11-01",
+      "end_date": "2027-10-29",
+      "tasks": [
+        {
+          "key": "outline",
+          "title": "Draft module 3 outline and learning outcomes",
+          "description": "FES defines the 15-hour wellbeing module and its practical activities.",
+          "status": "todo",
+          "due": "2027-02-15",
+          "partner_key": "p2-fes",
+          "checklist": [
+            "Health and nutrition topics",
+            "Sport and social skills activities",
+            "Learning outcomes defined"
+          ]
+        },
+        {
+          "key": "resources",
+          "title": "Develop wellbeing trainer resources",
+          "description": "Build exercises on health, nutrition, physical activity, social skills and emotional balance.",
+          "status": "todo",
+          "due": "2027-05-15",
+          "partner_key": "p2-fes",
+          "checklist": [
+            "Trainer guide",
+            "Activity sheets",
+            "Reflection tools"
+          ]
+        },
+        {
+          "key": "cotraining",
+          "title": "Prepare 2-day co-training session for module 3",
+          "description": "Prepare the Spanish co-training session for trainers and operators.",
+          "status": "todo",
+          "due": "2027-06-15",
+          "partner_key": "p2-fes",
+          "checklist": [
+            "Session plan",
+            "Materials for participants",
+            "Facilitator brief"
+          ]
+        },
+        {
+          "key": "localise",
+          "title": "Translate and localise module 3",
+          "description": "Produce the final multilingual versions and local adaptations.",
+          "status": "todo",
+          "due": "2027-09-30",
+          "partner_key": "p2-fes",
+          "checklist": [
+            "English master",
+            "French version",
+            "German version",
+            "Spanish version",
+            "Catalan version"
+          ]
+        },
+        {
+          "key": "publish",
+          "title": "Publish module 3 on the website with open badge",
+          "description": "Deliver the final 15-hour module and reference it in the online catalogue.",
+          "status": "todo",
+          "due": "2027-10-20",
+          "partner_key": "p2-fes",
+          "checklist": [
+            "PDF version ready",
+            "Open badge configured",
+            "Published on project website"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "wp2-module-4-learning-to-learn",
+      "work_package": 2,
+      "type": "training_module",
+      "title": "WP2 Module 4 — Supporting inmates to develop the learning to learn key competence",
+      "summary": "Module led by Greta on learning strategies, motivation, concentration and self-regulation.",
+      "description": "Module 4 prepares trainers and operators to develop the learning to learn key competence as a precondition for successful VET of people in custody.",
+      "start_date": "2026-11-01",
+      "end_date": "2027-10-29",
+      "tasks": [
+        {
+          "key": "outline",
+          "title": "Draft module 4 outline and learning outcomes",
+          "description": "Greta defines the 15-hour learning-to-learn module.",
+          "status": "todo",
+          "due": "2027-02-15",
+          "partner_key": "p1-greta",
+          "checklist": [
+            "Learning strategies mapped",
+            "Motivation and concentration activities",
+            "Learning outcomes defined"
+          ]
+        },
+        {
+          "key": "resources",
+          "title": "Develop learning-to-learn trainer resources",
+          "description": "Create practical exercises on problem solving, concentration, self-regulation and persistence.",
+          "status": "todo",
+          "due": "2027-05-15",
+          "partner_key": "p1-greta",
+          "checklist": [
+            "Trainer guide",
+            "Exercise bank",
+            "Self-assessment tool"
+          ]
+        },
+        {
+          "key": "cotraining",
+          "title": "Prepare 2-day co-training session for module 4",
+          "description": "Prepare the French co-training session for trainers and operators.",
+          "status": "todo",
+          "due": "2027-06-15",
+          "partner_key": "p1-greta",
+          "checklist": [
+            "Session plan",
+            "Materials for participants",
+            "Facilitator brief"
+          ]
+        },
+        {
+          "key": "localise",
+          "title": "Translate and localise module 4",
+          "description": "Produce the final multilingual versions and local adaptations.",
+          "status": "todo",
+          "due": "2027-09-30",
+          "partner_key": "p1-greta",
+          "checklist": [
+            "English master",
+            "French version",
+            "German version",
+            "Spanish version",
+            "Catalan version"
+          ]
+        },
+        {
+          "key": "publish",
+          "title": "Publish module 4 on the website with open badge",
+          "description": "Deliver the final 15-hour module and reference it in the online catalogue.",
+          "status": "todo",
+          "due": "2027-10-20",
+          "partner_key": "p1-greta",
+          "checklist": [
+            "PDF version ready",
+            "Open badge configured",
+            "Published on project website"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "wp2-transfer-sessions",
+      "work_package": 2,
+      "type": "training_result",
+      "title": "WP2 Transfer sessions — 80 trainers and social operators trained in FR, ES, IT and AT",
+      "summary": "Two 4-hour transfer sessions per country to disseminate the four train-the-trainer modules.",
+      "description": "All partners organise two 4-hour transfer sessions in France, Spain, Italy and Austria for local trainers, educators and prison staff.",
+      "start_date": "2026-11-01",
+      "end_date": "2027-10-29",
+      "tasks": [
+        {
+          "key": "plan",
+          "title": "Plan two 4-hour transfer sessions in each partner country",
+          "description": "Each partner books venues, facilitators and participants for local transfer sessions.",
+          "status": "todo",
+          "due": "2027-05-31",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Dates and venues confirmed in FR, ES, IT and AT",
+            "Facilitators identified",
+            "Invitations sent"
+          ]
+        },
+        {
+          "key": "deliver",
+          "title": "Deliver the transfer sessions",
+          "description": "Run two 4-hour sessions in each partner country using the four validated modules.",
+          "status": "todo",
+          "due": "2027-10-10",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Sessions held in France",
+            "Sessions held in Spain",
+            "Sessions held in Italy",
+            "Sessions held in Austria"
+          ]
+        },
+        {
+          "key": "evidence",
+          "title": "Collect attendance lists and participant feedback",
+          "description": "Document participation and satisfaction to evidence the 80 trained operators target.",
+          "status": "todo",
+          "due": "2027-10-29",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Signature lists collected",
+            "Participant surveys completed",
+            "Count reported to the coordinator"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "wp3-module-1-job-orientation",
+      "work_package": 3,
+      "type": "piloted_module",
+      "title": "WP3 Module 1 — Job Orientation for Empowerment",
+      "summary": "Piloted module led by Lazzarelle on informal competences and practical job-seeking skills.",
+      "description": "Module 1 supports detainees in identifying and valuing informal competences, improving self-efficacy and developing practical job-seeking skills such as CVs, interviews and applications.",
+      "start_date": "2027-09-01",
+      "end_date": "2028-02-29",
+      "tasks": [
+        {
+          "key": "adapt",
+          "title": "Adapt the Job Orientation module for prison piloting",
+          "description": "Turn the WP2 training content into direct workshops for people in custody.",
+          "status": "todo",
+          "due": "2027-10-31",
+          "partner_key": "p5-lazzarelle",
+          "checklist": [
+            "Workshop sequence ready",
+            "Participant activities ready",
+            "Facilitator guidance ready"
+          ]
+        },
+        {
+          "key": "pilot",
+          "title": "Run job orientation pilot workshops in each partner country",
+          "description": "Deliver at least three training sessions per country with detainees.",
+          "status": "todo",
+          "due": "2028-01-31",
+          "partner_key": "p5-lazzarelle",
+          "checklist": [
+            "Pilot in France",
+            "Pilot in Spain",
+            "Pilot in Italy",
+            "Pilot in Austria"
+          ]
+        },
+        {
+          "key": "evaluate",
+          "title": "Collect questionnaires and facilitator feedback",
+          "description": "Reach at least 80 detainee questionnaires and 20 staff questionnaires across the pilot.",
+          "status": "todo",
+          "due": "2028-02-15",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Pre/post self-assessment collected",
+            "Satisfaction forms collected",
+            "Facilitator feedback collected"
+          ]
+        },
+        {
+          "key": "finalise",
+          "title": "Finalise the module and translate it into all languages",
+          "description": "Adapt the content after pilot evaluation and prepare multilingual versions.",
+          "status": "todo",
+          "due": "2028-02-29",
+          "partner_key": "p5-lazzarelle",
+          "checklist": [
+            "Evaluation analysis completed",
+            "Final English master approved",
+            "Translations ready"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "wp3-module-2-wellbeing-for-learning",
+      "work_package": 3,
+      "type": "piloted_module",
+      "title": "WP3 Module 2 — Wellbeing for Learning and Work",
+      "summary": "Piloted module led by FES on health, nutrition, sport, emotional regulation and access to care.",
+      "description": "Module 2 delivers workshops on health, nutrition, physical activity, emotional regulation and access to care as prerequisites for employability.",
+      "start_date": "2027-09-01",
+      "end_date": "2028-02-29",
+      "tasks": [
+        {
+          "key": "adapt",
+          "title": "Adapt the Wellbeing module for prison piloting",
+          "description": "FES prepares direct workshops and practical activities for detainees.",
+          "status": "todo",
+          "due": "2027-10-31",
+          "partner_key": "p2-fes",
+          "checklist": [
+            "Workshop sequence ready",
+            "Practical activity sheets ready",
+            "Facilitator guidance ready"
+          ]
+        },
+        {
+          "key": "pilot",
+          "title": "Run wellbeing workshops in each partner country",
+          "description": "Deliver at least three workshop sessions per country with detainees.",
+          "status": "todo",
+          "due": "2028-01-31",
+          "partner_key": "p2-fes",
+          "checklist": [
+            "Pilot in France",
+            "Pilot in Spain",
+            "Pilot in Italy",
+            "Pilot in Austria"
+          ]
+        },
+        {
+          "key": "evaluate",
+          "title": "Collect questionnaires and facilitator feedback",
+          "description": "Reach at least 80 detainee questionnaires and 20 staff questionnaires across the pilot.",
+          "status": "todo",
+          "due": "2028-02-15",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Pre/post self-assessment collected",
+            "Satisfaction forms collected",
+            "Facilitator feedback collected"
+          ]
+        },
+        {
+          "key": "finalise",
+          "title": "Finalise the module and translate it into all languages",
+          "description": "Adapt the content after pilot evaluation and prepare multilingual versions.",
+          "status": "todo",
+          "due": "2028-02-29",
+          "partner_key": "p2-fes",
+          "checklist": [
+            "Evaluation analysis completed",
+            "Final English master approved",
+            "Translations ready"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "wp3-module-3-learning-how-to-learn",
+      "work_package": 3,
+      "type": "piloted_module",
+      "title": "WP3 Module 3 — Learning How to Learn",
+      "summary": "Piloted module led by Greta on motivation, concentration and learning strategies.",
+      "description": "Module 3 provides tools and exercises to enhance motivation, concentration and learning strategies for people in custody.",
+      "start_date": "2027-09-01",
+      "end_date": "2028-02-29",
+      "tasks": [
+        {
+          "key": "adapt",
+          "title": "Adapt the Learning How to Learn module for prison piloting",
+          "description": "Greta prepares direct exercises and tools for detainees.",
+          "status": "todo",
+          "due": "2027-10-31",
+          "partner_key": "p1-greta",
+          "checklist": [
+            "Workshop sequence ready",
+            "Exercise sheets ready",
+            "Facilitator guidance ready"
+          ]
+        },
+        {
+          "key": "pilot",
+          "title": "Run learning-to-learn workshops in each partner country",
+          "description": "Deliver at least three training sessions per country with detainees.",
+          "status": "todo",
+          "due": "2028-01-31",
+          "partner_key": "p1-greta",
+          "checklist": [
+            "Pilot in France",
+            "Pilot in Spain",
+            "Pilot in Italy",
+            "Pilot in Austria"
+          ]
+        },
+        {
+          "key": "evaluate",
+          "title": "Collect questionnaires and facilitator feedback",
+          "description": "Reach at least 80 detainee questionnaires and 20 staff questionnaires across the pilot.",
+          "status": "todo",
+          "due": "2028-02-15",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Pre/post self-assessment collected",
+            "Satisfaction forms collected",
+            "Facilitator feedback collected"
+          ]
+        },
+        {
+          "key": "finalise",
+          "title": "Finalise the module and translate it into all languages",
+          "description": "Adapt the content after pilot evaluation and prepare multilingual versions.",
+          "status": "todo",
+          "due": "2028-02-29",
+          "partner_key": "p1-greta",
+          "checklist": [
+            "Evaluation analysis completed",
+            "Final English master approved",
+            "Translations ready"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "wp4-work-placement-case-studies",
+      "work_package": 4,
+      "type": "case_studies",
+      "title": "WP4 Case studies of prisoner work placement practices",
+      "summary": "At least 15 case studies collected and analysed across partner countries.",
+      "description": "Collection and analysis of prisoner work placement practices from different sectors and inclusive-practice contexts.",
+      "start_date": "2026-11-01",
+      "end_date": "2028-10-30",
+      "tasks": [
+        {
+          "key": "collect",
+          "title": "Collect at least 15 work placement case studies",
+          "description": "Gather documented practices from all partner countries and sectors.",
+          "status": "todo",
+          "due": "2027-04-30",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Minimum 15 case studies collected",
+            "Cases cover different sectors",
+            "Cases document inclusive practices"
+          ]
+        },
+        {
+          "key": "analyse",
+          "title": "Analyse and publish the case study collection",
+          "description": "Organise and analyse the cases, then publish the collection online.",
+          "status": "todo",
+          "due": "2027-06-30",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Analysis grid completed",
+            "Collection edited in English",
+            "Published online"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "wp4-guidelines-tso-employers",
+      "work_package": 4,
+      "type": "guidelines",
+      "title": "WP4 Guidelines for TSOs and Employers",
+      "summary": "A comprehensive manual for social enterprises and organisations working with people in custody.",
+      "description": "Guidelines offering practical recommendations on recruitment, supporting learning on the job in relation with VET providers, and inclusive management practices.",
+      "start_date": "2026-11-01",
+      "end_date": "2028-10-30",
+      "tasks": [
+        {
+          "key": "draft",
+          "title": "Draft the guidelines for inclusive workplaces",
+          "description": "Richtungswechsel designs practical guidance for employers, TSOs and facilitators.",
+          "status": "todo",
+          "due": "2027-09-30",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Recruitment guidance drafted",
+            "Learning-on-the-job support guidance drafted",
+            "Inclusive management practices drafted"
+          ]
+        },
+        {
+          "key": "enrich",
+          "title": "Enrich the guidelines with social entrepreneurship",
+          "description": "Lazzarelle adds content on social entrepreneurship and inclusive employment opportunities.",
+          "status": "todo",
+          "due": "2027-11-30",
+          "partner_key": "p5-lazzarelle",
+          "checklist": [
+            "Social enterprise focus added",
+            "Practical examples included"
+          ]
+        },
+        {
+          "key": "publish",
+          "title": "Validate and publish the guidelines manual",
+          "description": "Review with partners and publish the final multilingual manual online.",
+          "status": "todo",
+          "due": "2028-01-31",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Partner review completed",
+            "Final English manual approved",
+            "Published online"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "wp4-learning-on-the-job",
+      "work_package": 4,
+      "type": "experimentation",
+      "title": "WP4 Learning on the job experimentation",
+      "summary": "Supervised work placements matching trained detainees with employers and TSOs.",
+      "description": "Profiling, matching and supervised work placements where people in custody apply newly acquired competences with employers and third-sector organisations.",
+      "start_date": "2026-11-01",
+      "end_date": "2028-10-30",
+      "tasks": [
+        {
+          "key": "profile",
+          "title": "Profile and match at least 20 workplaces with learners",
+          "description": "Identify employers and TSOs willing to offer training or work opportunities.",
+          "status": "todo",
+          "due": "2027-06-30",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Minimum 20 workplaces profiled",
+            "Suitable matches identified",
+            "Matching criteria documented"
+          ]
+        },
+        {
+          "key": "agreements",
+          "title": "Facilitate at least five matching agreements per partner",
+          "description": "Secure concrete agreements between employers or TSOs and learners.",
+          "status": "todo",
+          "due": "2027-09-30",
+          "partner_key": "p1-greta",
+          "checklist": [
+            "Five agreements per partner",
+            "Learners informed and accompanied",
+            "Placement schedule confirmed"
+          ]
+        },
+        {
+          "key": "placements",
+          "title": "Run the work placements",
+          "description": "Lazzarelle places and follows 6 women for 5 months; Greta uses its one-month placement; FES organises three-month placements.",
+          "status": "todo",
+          "due": "2028-06-30",
+          "partner_key": "p5-lazzarelle",
+          "checklist": [
+            "Lazzarelle placements started",
+            "Greta placements started",
+            "FES placements started",
+            "Payslips collected for Lazzarelle placements"
+          ]
+        },
+        {
+          "key": "feedback",
+          "title": "Collect feedback and monitor learners during placements",
+          "description": "Document progress, employer feedback and learner satisfaction.",
+          "status": "todo",
+          "due": "2028-08-31",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Learner follow-up records completed",
+            "Employer feedback collected",
+            "At least 40 learners documented"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "wp4-final-toolkit",
+      "work_package": 4,
+      "type": "toolkit",
+      "title": "WP4 Final Toolkit — Model for VET-Favourable Environments in prisons",
+      "summary": "Integrated resource combining guidelines, case studies and practical recommendations.",
+      "description": "The final toolkit integrates the guidelines, case studies and practical recommendations for creating inclusive workplaces and effective VET pathways for people in custody.",
+      "start_date": "2026-11-01",
+      "end_date": "2028-10-30",
+      "tasks": [
+        {
+          "key": "compile",
+          "title": "Compile the integrated final toolkit",
+          "description": "Combine guidelines, case studies and practical recommendations into one resource.",
+          "status": "todo",
+          "due": "2028-08-31",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Guidelines included",
+            "Case studies included",
+            "Practical recommendations included"
+          ]
+        },
+        {
+          "key": "disseminate",
+          "title": "Publish and disseminate the toolkit online",
+          "description": "Reach at least 50 TSOs, employers and facilitators and record views and downloads.",
+          "status": "todo",
+          "due": "2028-10-15",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Toolkit published online",
+            "At least 200 views",
+            "At least 50 PDF downloads"
+          ]
+        },
+        {
+          "key": "event",
+          "title": "Hold the final event and transfer results",
+          "description": "Present the toolkit, celebrate placements and promote transfer to other European contexts.",
+          "status": "todo",
+          "due": "2028-10-30",
+          "partner_key": "p3-richtungswechsel",
+          "checklist": [
+            "Final event held",
+            "At least 8 organisations express interest in reuse",
+            "Event report completed"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.2.0 – 23/12/2026
+- Import JSON idempotent d'un handbook : projet, réglages, langues, partenaires, livrables datés et cartes avec checklists.
+- Exemple WE-NET complet avec 5 partenaires, 12 livrables et 47 cartes.
+
+
 ## 1.1.0 – 23/12/2026
 - Kanban projet : colonnes par livrable (WP1 exclu), colonne Trad, cartes, checklists et statuts.
 - Dates de début et de fin des livrables, échéance des cartes par défaut et bornée, propagation de la date de fin.

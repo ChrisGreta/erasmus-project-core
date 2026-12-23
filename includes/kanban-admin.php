@@ -235,6 +235,26 @@ function epc_kanban_notice_html() {
 	} elseif ( 'import_error' === $notice ) {
 		$message = __( 'The JSON file could not be read. Export a Deck JSON file and try again.', 'erasmus-project-core' );
 		$class   = 'notice-error';
+	} elseif ( 'handbook_imported' === $notice ) {
+		$message = sprintf(
+			/* translators: 1: project changes, 2: partners created, 3: partners updated, 4: deliverables created, 5: deliverables updated, 6: cards created, 7: cards updated, 8: cards skipped. */
+			__( 'Handbook JSON imported: project %1$d created / %2$d updated; partners %3$d created / %4$d updated; deliverables %5$d created / %6$d updated; cards %7$d created / %8$d updated.', 'erasmus-project-core' ),
+			isset( $_GET['epc_project_created'] ) ? absint( $_GET['epc_project_created'] ) : 0,
+			isset( $_GET['epc_project_updated'] ) ? absint( $_GET['epc_project_updated'] ) : 0,
+			isset( $_GET['epc_partners_created'] ) ? absint( $_GET['epc_partners_created'] ) : 0,
+			isset( $_GET['epc_partners_updated'] ) ? absint( $_GET['epc_partners_updated'] ) : 0,
+			isset( $_GET['epc_deliv_created'] ) ? absint( $_GET['epc_deliv_created'] ) : 0,
+			isset( $_GET['epc_deliv_updated'] ) ? absint( $_GET['epc_deliv_updated'] ) : 0,
+			isset( $_GET['epc_cards_created'] ) ? absint( $_GET['epc_cards_created'] ) : 0,
+			isset( $_GET['epc_cards_updated'] ) ? absint( $_GET['epc_cards_updated'] ) : 0
+		);
+		$skipped = isset( $_GET['epc_cards_skipped'] ) ? absint( $_GET['epc_cards_skipped'] ) : 0;
+		if ( $skipped ) {
+			$message .= ' ' . sprintf( __( '%d cards skipped.', 'erasmus-project-core' ), $skipped );
+		}
+	} elseif ( 'handbook_error' === $notice ) {
+		$message = __( 'The handbook JSON could not be imported. Check that the file is valid JSON with a project, partners or deliverables.', 'erasmus-project-core' );
+		$class   = 'notice-error';
 	}
 	if ( '' !== $message ) {
 		echo '<div class="notice ' . esc_attr( $class ) . ' is-dismissible"><p>' . esc_html( $message ) . '</p></div>';
@@ -471,6 +491,12 @@ function epc_render_kanban_page() {
 		wp_nonce_field( 'epc_kanban_import_deck', 'epc_kanban_import_nonce' );
 		echo '<input type="file" name="deck_file" accept="application/json,.json" required> ';
 		submit_button( __( 'Import Nextcloud Deck JSON', 'erasmus-project-core' ), 'secondary', 'submit', false );
+		echo '</form>';
+		echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="epc-handbook-import-form">';
+		echo '<input type="hidden" name="action" value="epc_import_handbook">';
+		wp_nonce_field( 'epc_handbook_import', 'epc_handbook_import_nonce' );
+		echo '<input type="file" name="handbook_file" accept="application/json,.json" required> ';
+		submit_button( __( 'Import handbook JSON', 'erasmus-project-core' ), 'secondary', 'submit', false );
 		echo '</form></div>';
 		epc_deck_render_user_mapping();
 	}
