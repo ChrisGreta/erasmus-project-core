@@ -1,0 +1,12 @@
+# Journal des versions
+
+## 1.1.0 – 23/12/2026
+- Kanban projet : colonnes par livrable (WP1 exclu), colonne Trad, cartes, checklists et statuts.
+- Dates de début et de fin des livrables, échéance des cartes par défaut et bornée, propagation de la date de fin.
+- Image à la une des livrables reprise dans la liste et en visuel de colonne.
+- Cartes de traduction automatiques à la publication des contenus anglais.
+- Langues multiples par partenaire, rattachement du compte WordPress au partenaire et langues de traduction multiples.
+- Export et import JSON Nextcloud Deck avec correspondance des comptes.
+
+## 1.0.0 – 21/12/2026
+- Première version du plugin : types de contenu Projet, Partenaire et Livrable, réglages site et réseau, ACF versionné, assistant réseau, palette et traducteurs.

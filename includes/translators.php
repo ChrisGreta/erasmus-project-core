@@ -18,16 +18,34 @@ function epc_translator_language_meta_key( $blog_id = 0 ) {
 	return 'epc_translator_language_' . $blog_id;
 }
 
+function epc_translator_languages_meta_key( $blog_id = 0 ) {
+	$blog_id = $blog_id ? absint( $blog_id ) : get_current_blog_id();
+	return 'epc_translator_languages_' . $blog_id;
+}
+
 function epc_is_translator( $user_id = 0 ) {
 	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
 	$user    = get_userdata( $user_id );
 	return $user && in_array( 'epc_translator', (array) $user->roles, true );
 }
 
+function epc_translator_languages( $user_id = 0 ) {
+	$user_id   = $user_id ? absint( $user_id ) : get_current_user_id();
+	$languages = get_user_meta( $user_id, epc_translator_languages_meta_key(), true );
+	$clean     = epc_sanitize_language_list( is_array( $languages ) ? $languages : array() );
+	if ( empty( $clean ) ) {
+		$legacy = get_user_meta( $user_id, epc_translator_language_meta_key(), true );
+		if ( is_string( $legacy ) && '' !== $legacy ) {
+			$clean = epc_sanitize_language_list( array( $legacy ) );
+		}
+	}
+	return $clean;
+}
+
+/** Legacy single-language accessor: returns the first allowed language. */
 function epc_translator_language( $user_id = 0 ) {
-	$user_id  = $user_id ? absint( $user_id ) : get_current_user_id();
-	$language = get_user_meta( $user_id, epc_translator_language_meta_key(), true );
-	return is_string( $language ) ? sanitize_key( $language ) : '';
+	$languages = epc_translator_languages( $user_id );
+	return $languages ? $languages[0] : '';
 }
 
 function epc_ensure_translator_role() {
@@ -68,14 +86,14 @@ function epc_translator_map_meta_cap( $caps, $cap, $user_id, $args ) {
 		return array( 'do_not_allow' );
 	}
 
-	$language = epc_translator_language( $user_id );
-	$enabled  = get_option( 'epc_project_languages', array() );
+	$languages = epc_translator_languages( $user_id );
+	$enabled   = get_option( 'epc_project_languages', array() );
 	if (
-		! $language
+		empty( $languages )
 		|| ! is_array( $enabled )
-		|| ! in_array( $language, $enabled, true )
+		|| empty( array_intersect( $languages, $enabled ) )
 		|| ! function_exists( 'pll_get_post_language' )
-		|| $language !== pll_get_post_language( $post_id, 'slug' )
+		|| ! in_array( pll_get_post_language( $post_id, 'slug' ), $languages, true )
 	) {
 		return array( 'do_not_allow' );
 	}
@@ -95,9 +113,9 @@ function epc_filter_translator_admin_posts( $query ) {
 	}
 	$post_types = is_array( $post_type ) ? $post_type : array( $post_type );
 	if ( array_intersect( $post_types, epc_translatable_content_types() ) ) {
-		$language = epc_translator_language();
-		if ( $language ) {
-			$query->set( 'lang', $language );
+		$languages = epc_translator_languages();
+		if ( 1 === count( $languages ) ) {
+			$query->set( 'lang', $languages[0] );
 		}
 	}
 }
@@ -105,9 +123,9 @@ add_action( 'pre_get_posts', 'epc_filter_translator_admin_posts', 20 );
 
 function epc_filter_translator_rest_posts( $args, $request ) {
 	if ( epc_is_translator() ) {
-		$language = epc_translator_language();
-		if ( $language ) {
-			$args['lang'] = $language;
+		$languages = epc_translator_languages();
+		if ( 1 === count( $languages ) ) {
+			$args['lang'] = $languages[0];
 		}
 	}
 	return $args;
@@ -125,10 +143,17 @@ function epc_set_translator_post_language( $post_id, $post, $update, $post_befor
 		return;
 	}
 
-	$language = epc_translator_language();
-	$enabled  = get_option( 'epc_project_languages', array() );
-	if ( $language && is_array( $enabled ) && in_array( $language, $enabled, true ) ) {
-		pll_set_post_language( $post_id, $language );
+	$languages = epc_translator_languages();
+	$enabled   = get_option( 'epc_project_languages', array() );
+	if ( ! is_array( $enabled ) ) {
+		$enabled = array();
+	}
+	$languages = array_values( array_intersect( $languages, $enabled ) );
+	if ( ! empty( $languages ) ) {
+		$current = pll_get_post_language( $post_id, 'slug' );
+		if ( ! $current || ! in_array( $current, $languages, true ) ) {
+			pll_set_post_language( $post_id, $languages[0] );
+		}
 	}
 }
 add_action( 'wp_after_insert_post', 'epc_set_translator_post_language', 100, 4 );
@@ -154,15 +179,15 @@ function epc_create_translation_from_source() {
 	check_admin_referer( 'epc_create_translation' );
 	$source_id = isset( $_POST['source_id'] ) ? absint( $_POST['source_id'] ) : 0;
 	$source    = get_post( $source_id );
-	$language  = epc_translator_language();
 	$enabled   = get_option( 'epc_project_languages', array() );
+	$allowed   = is_array( $enabled ) ? array_values( array_intersect( epc_translator_languages(), $enabled ) ) : array();
+	$language  = isset( $_POST['target_language'] ) && is_scalar( $_POST['target_language'] ) ? sanitize_key( (string) wp_unslash( $_POST['target_language'] ) ) : ( $allowed ? $allowed[0] : '' );
 
 	if (
 		! $source
 		|| ! in_array( $source->post_type, epc_translatable_content_types(), true )
 		|| ! $language
-		|| ! is_array( $enabled )
-		|| ! in_array( $language, $enabled, true )
+		|| ! in_array( $language, $allowed, true )
 		|| ! function_exists( 'pll_get_post_language' )
 		|| ! function_exists( 'pll_get_post_translations' )
 		|| ! function_exists( 'pll_save_post_translations' )
@@ -269,9 +294,9 @@ function epc_render_translator_workspace() {
 		return;
 	}
 
-	$language = epc_translator_language();
-	$enabled  = get_option( 'epc_project_languages', array() );
-	if ( ! $language || ! is_array( $enabled ) || ! in_array( $language, $enabled, true ) ) {
+	$enabled   = get_option( 'epc_project_languages', array() );
+	$languages = is_array( $enabled ) ? array_values( array_intersect( epc_translator_languages(), $enabled ) ) : array();
+	if ( empty( $languages ) ) {
 		echo '<div class="wrap"><h1>' . esc_html__( 'My translations', 'erasmus-project-core' ) . '</h1><p>' . esc_html__( 'No translation language is assigned to your account.', 'erasmus-project-core' ) . '</p></div>';
 		return;
 	}
@@ -280,51 +305,52 @@ function epc_render_translator_workspace() {
 		array(
 			'post_type'        => epc_translatable_content_types(),
 			'post_status'      => 'publish',
-			'posts_per_page'   => 100,
+			'posts_per_page'   => 200,
 			'orderby'          => 'date',
 			'order'            => 'DESC',
 			'suppress_filters' => true,
 		)
 	);
+	$labels = array_map( 'epc_language_label', $languages );
 	echo '<div class="wrap"><h1>' . esc_html__( 'My translations', 'erasmus-project-core' ) . '</h1>';
 	echo '<p>' . esc_html(
 		sprintf(
-			/* translators: %s: assigned target language code. */
-			__( 'Your assigned language is %s. Source content is read-only; translated content can be edited and published.', 'erasmus-project-core' ),
-			$language
+			/* translators: %s: comma-separated target language list. */
+			__( 'Assigned translation languages: %s. Source content is read-only; translated content can be edited and published.', 'erasmus-project-core' ),
+			implode( ', ', $labels )
 		)
 	) . '</p>';
-	echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Source content', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Type', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Source language', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Your translation', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Action', 'erasmus-project-core' ) . '</th></tr></thead><tbody>';
+	echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Source content', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Type', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Source language', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Target language', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Your translation', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Action', 'erasmus-project-core' ) . '</th></tr></thead><tbody>';
 
 	foreach ( $source_posts as $source ) {
 		$source_language = pll_get_post_language( $source->ID, 'slug' );
-		if ( ! $source_language || $source_language === $language ) {
+		if ( ! $source_language ) {
 			continue;
 		}
-		$translations  = pll_get_post_translations( $source->ID );
-		$translation_id = isset( $translations[ $language ] ) ? absint( $translations[ $language ] ) : 0;
-		echo '<tr><td>' . esc_html( get_the_title( $source ) ) . '</td><td>' . esc_html( get_post_type_object( $source->post_type )->labels->singular_name ) . '</td><td>' . esc_html( $source_language ) . '</td><td>';
-		if ( $translation_id ) {
-			echo esc_html( get_post_status( $translation_id ) );
-		} else {
-			echo esc_html__( 'Not started', 'erasmus-project-core' );
-		}
-		echo '</td><td>';
-		if ( $translation_id ) {
-			$edit_url = get_edit_post_link( $translation_id, 'url' );
-			if ( $edit_url ) {
-				echo '<a class="button" href="' . esc_url( $edit_url ) . '">' . esc_html__( 'Edit translation', 'erasmus-project-core' ) . '</a>';
+		foreach ( $languages as $language ) {
+			if ( $source_language === $language ) {
+				continue;
 			}
-		} else {
-			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
-			echo '<input type="hidden" name="action" value="epc_create_translation"><input type="hidden" name="source_id" value="' . esc_attr( $source->ID ) . '">';
-			wp_nonce_field( 'epc_create_translation' );
-			submit_button( __( 'Start translation', 'erasmus-project-core' ), 'secondary', 'submit', false );
-			echo '</form>';
+			$translations   = pll_get_post_translations( $source->ID );
+			$translation_id = isset( $translations[ $language ] ) ? absint( $translations[ $language ] ) : 0;
+			echo '<tr><td>' . esc_html( get_the_title( $source ) ) . '</td><td>' . esc_html( get_post_type_object( $source->post_type )->labels->singular_name ) . '</td><td>' . esc_html( epc_language_label( $source_language ) ) . '</td><td>' . esc_html( epc_language_label( $language ) ) . '</td><td>';
+			echo $translation_id ? esc_html( get_post_status( $translation_id ) ) : esc_html__( 'Not started', 'erasmus-project-core' );
+			echo '</td><td>';
+			if ( $translation_id ) {
+				$edit_url = get_edit_post_link( $translation_id, 'url' );
+				if ( $edit_url ) {
+					echo '<a class="button" href="' . esc_url( $edit_url ) . '">' . esc_html__( 'Edit translation', 'erasmus-project-core' ) . '</a>';
+				}
+			} else {
+				echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+				echo '<input type="hidden" name="action" value="epc_create_translation"><input type="hidden" name="source_id" value="' . esc_attr( $source->ID ) . '"><input type="hidden" name="target_language" value="' . esc_attr( $language ) . '">';
+				wp_nonce_field( 'epc_create_translation' );
+				submit_button( __( 'Start translation', 'erasmus-project-core' ), 'secondary', 'submit', false );
+				echo '</form>';
+			}
+			echo '</td></tr>';
 		}
-		echo '</td></tr>';
 	}
 
 	echo '</tbody></table></div>';
 }
-

@@ -99,6 +99,8 @@ function epc_content_fields() {
 		),
 		'epc_deliverable' => array(
 			'deliverable_type' => array( 'label' => __( 'Deliverable type', 'erasmus-project-core' ), 'type' => 'text' ),
+			'start_date'       => array( 'label' => __( 'Start date', 'erasmus-project-core' ), 'type' => 'date' ),
+			'end_date'         => array( 'label' => __( 'End date', 'erasmus-project-core' ), 'type' => 'date' ),
 			'file_id'          => array( 'label' => __( 'File attachment ID', 'erasmus-project-core' ), 'type' => 'number' ),
 			'external_url'     => array( 'label' => __( 'External URL', 'erasmus-project-core' ), 'type' => 'url' ),
 			'project_id'       => array( 'label' => __( 'Associated project ID', 'erasmus-project-core' ), 'type' => 'number' ),
@@ -133,6 +135,9 @@ function epc_render_native_meta_box( $post ) {
 
 	wp_nonce_field( 'epc_save_content_details', 'epc_content_details_nonce' );
 	foreach ( $fields[ $post->post_type ] as $key => $field ) {
+		if ( 'epc_deliverable' === $post->post_type && in_array( $key, array( 'start_date', 'end_date' ), true ) ) {
+			continue; // Rendered by the dedicated schedule meta box, which also offers propagation to cards.
+		}
 		$value = get_post_meta( $post->ID, '_epc_' . $key, true );
 		echo '<p><label for="epc-' . esc_attr( $key ) . '">' . esc_html( $field['label'] ) . '</label><br>';
 		if ( 'textarea' === $field['type'] ) {
