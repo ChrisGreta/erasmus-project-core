@@ -442,6 +442,87 @@ function epc_cri_hub_upsert_partner( $partner, $project_post ) {
 }
 
 /**
+ * Convertit une date (Y-m-d, Ymd ou j/m/Y) au format ACF Y-m-d.
+ *
+ * @param string $value Date brute.
+ * @return string
+ */
+function epc_cri_hub_normalize_date( $value ) {
+	$value = trim( (string) $value );
+	if ( '' === $value ) {
+		return '';
+	}
+	if ( preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
+		return $m[1] . '-' . $m[2] . '-' . $m[3];
+	}
+	if ( preg_match( '/^(\d{4})(\d{2})(\d{2})$/', $value, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) {
+		return $m[1] . '-' . $m[2] . '-' . $m[3];
+	}
+	if ( preg_match( '/^(\d{1,2})[\/\.-](\d{1,2})[\/\.-](\d{4})$/', $value, $m ) && checkdate( (int) $m[2], (int) $m[1], (int) $m[3] ) ) {
+		return sprintf( '%04d-%02d-%02d', (int) $m[3], (int) $m[2], (int) $m[1] );
+	}
+	return '';
+}
+
+/**
+ * Extrait les dates de début et de fin de la période CRI.
+ *
+ * @param string $periode Période libre.
+ * @return array{0:string,1:string}
+ */
+function epc_cri_hub_parse_periode( $periode ) {
+	$text  = trim( wp_strip_all_tags( (string) $periode ) );
+	$dates = array();
+	if ( '' === $text ) {
+		return array( '', '' );
+	}
+	if ( preg_match_all( '/\b(\d{4})-(\d{2})-(\d{2})\b|\b(\d{1,2})[\/\.-](\d{1,2})[\/\.-](\d{4})\b/', $text, $matches, PREG_SET_ORDER ) ) {
+		foreach ( $matches as $m ) {
+			$iso = '';
+			if ( ! empty( $m[1] ) ) {
+				$iso = epc_cri_hub_normalize_date( $m[1] . '-' . $m[2] . '-' . $m[3] );
+			} else {
+				$iso = epc_cri_hub_normalize_date( $m[4] . '/' . $m[5] . '/' . $m[6] );
+			}
+			if ( '' !== $iso ) {
+				$dates[] = $iso;
+			}
+		}
+	}
+	if ( count( $dates ) >= 2 ) {
+		return array( $dates[0], $dates[1] );
+	}
+	if ( preg_match_all( '/\b((?:19|20)\d{2})\b/', $text, $years ) && count( $years[1] ) >= 2 ) {
+		$first = (int) $years[1][0];
+		$last  = (int) $years[1][ count( $years[1] ) - 1 ];
+		if ( $last >= $first ) {
+			return array( $first . '-01-01', $last . '-12-31' );
+		}
+	}
+	return array( isset( $dates[0] ) ? $dates[0] : '', '' );
+}
+
+/**
+ * Déduit un sigle court du titre CRI (ex. « WE-NET – … » → « WE-NET »).
+ *
+ * @param string $title Titre.
+ * @return string
+ */
+function epc_cri_hub_guess_acronym( $title ) {
+	$title = trim( (string) $title );
+	if ( '' === $title ) {
+		return '';
+	}
+	if ( preg_match( '/^([A-Za-z0-9][A-Za-z0-9+.\/-]{1,15})\s+[–—:-]\s+/u', $title, $m ) && preg_match( '/[A-Z]/', $m[1] ) ) {
+		return $m[1];
+	}
+	if ( strlen( $title ) <= 16 && preg_match( '/^[A-Z0-9][A-Z0-9+.\/-]+$/', $title ) ) {
+		return $title;
+	}
+	return '';
+}
+
+/**
  * Récupère le projet CRI le plus proche et met à jour le projet local et ses partenaires.
  *
  * @return array|WP_Error
@@ -467,6 +548,23 @@ function epc_cri_hub_pull_project() {
 	}
 	$description = isset( $item['description'] ) ? wp_kses_post( (string) $item['description'] ) : '';
 	$excerpt     = isset( $item['excerpt'] ) ? sanitize_textarea_field( wp_strip_all_tags( (string) $item['excerpt'] ) ) : '';
+	$acronym     = ! empty( $item['acronym'] ) ? sanitize_text_field( (string) $item['acronym'] ) : epc_cri_hub_guess_acronym( $title );
+	$coordinator = ! empty( $item['coordinator'] ) ? sanitize_text_field( (string) $item['coordinator'] ) : '';
+	$programme   = ! empty( $item['programme'] ) ? sanitize_text_field( (string) $item['programme'] ) : '';
+	$agreement   = ! empty( $item['agreement_number'] ) ? sanitize_text_field( (string) $item['agreement_number'] ) : '';
+	$funding     = ! empty( $item['funding'] ) ? sanitize_text_field( (string) $item['funding'] ) : '';
+	$periode     = ! empty( $item['periode'] ) ? sanitize_text_field( wp_strip_all_tags( (string) $item['periode'] ) ) : '';
+	$start_date  = ! empty( $item['start_date'] ) ? epc_cri_hub_normalize_date( (string) $item['start_date'] ) : '';
+	$end_date    = ! empty( $item['end_date'] ) ? epc_cri_hub_normalize_date( (string) $item['end_date'] ) : '';
+	if ( '' !== $periode && ( '' === $start_date || '' === $end_date ) ) {
+		$parsed = epc_cri_hub_parse_periode( $periode );
+		if ( '' === $start_date && '' !== $parsed[0] ) {
+			$start_date = $parsed[0];
+		}
+		if ( '' === $end_date && '' !== $parsed[1] ) {
+			$end_date = $parsed[1];
+		}
+	}
 	$website     = '';
 	if ( ! empty( $item['siteweb'] ) ) {
 		$website = (string) $item['siteweb'];
@@ -505,10 +603,22 @@ function epc_cri_hub_pull_project() {
 	update_post_meta( $project_post, '_epc_cri_post_status', isset( $item['post_status'] ) ? sanitize_key( (string) $item['post_status'] ) : 'publish' );
 	update_post_meta( $project_post, '_epc_cri_last_pull', time() );
 	update_post_meta( $project_post, '_epc_cri_match_score', round( (float) $item['_epc_match_score'], 2 ) );
-	epc_cri_hub_set_field( $project_post, 'website', $website );
+	if ( '' !== $website ) {
+		epc_cri_hub_set_field( $project_post, 'website', $website );
+	}
+	foreach ( array( 'acronym' => $acronym, 'coordinator' => $coordinator, 'programme' => $programme, 'agreement_number' => $agreement, 'funding' => $funding, 'start_date' => $start_date, 'end_date' => $end_date ) as $field_name => $field_value ) {
+		if ( '' !== $field_value ) {
+			epc_cri_hub_set_field( $project_post, $field_name, $field_value );
+		}
+	}
+	update_post_meta( $project_post, '_epc_cri_start_date', $start_date );
+	update_post_meta( $project_post, '_epc_cri_end_date', $end_date );
 
-	foreach ( array( 'facebook_page' => '_epc_cri_facebook_page', 'linkedin_page' => '_epc_cri_linkedin_page', 'youtube_url' => '_epc_cri_youtube_url', 'lien_livrable' => '_epc_cri_lien_livrable', 'periode' => '_epc_cri_periode', 'statut' => '_epc_cri_statut', 'credit' => '_epc_cri_credit' ) as $source_key => $meta_key ) {
+	foreach ( array( 'facebook_page' => '_epc_cri_facebook_page', 'linkedin_page' => '_epc_cri_linkedin_page', 'youtube_url' => '_epc_cri_youtube_url', 'lien_livrable' => '_epc_cri_lien_livrable' ) as $source_key => $meta_key ) {
 		update_post_meta( $project_post, $meta_key, isset( $item[ $source_key ] ) && is_scalar( $item[ $source_key ] ) ? esc_url_raw( (string) $item[ $source_key ] ) : '' );
+	}
+	foreach ( array( 'periode' => '_epc_cri_periode', 'statut' => '_epc_cri_statut', 'credit' => '_epc_cri_credit' ) as $source_key => $meta_key ) {
+		update_post_meta( $project_post, $meta_key, isset( $item[ $source_key ] ) && is_scalar( $item[ $source_key ] ) ? sanitize_text_field( wp_strip_all_tags( (string) $item[ $source_key ] ) ) : '' );
 	}
 
 	$logo_status = 'none';
@@ -521,15 +631,43 @@ function epc_cri_hub_pull_project() {
 		}
 	}
 
+	$partners = isset( $item['partenaires'] ) && is_array( $item['partenaires'] ) ? $item['partenaires'] : array();
+	if ( '' === $coordinator && ! empty( $partners ) ) {
+		foreach ( $partners as $maybe_coordinator ) {
+			if ( ! is_array( $maybe_coordinator ) || empty( $maybe_coordinator['nature'] ) || empty( $maybe_coordinator['title'] ) ) {
+				continue;
+			}
+			$nature = is_array( $maybe_coordinator['nature'] ) ? implode( ' ', array_map( 'strval', $maybe_coordinator['nature'] ) ) : (string) $maybe_coordinator['nature'];
+			if ( false !== stripos( $nature, 'coordinat' ) || false !== stripos( $nature, 'porteur' ) ) {
+				$coordinator = sanitize_text_field( wp_strip_all_tags( (string) $maybe_coordinator['title'] ) );
+				epc_cri_hub_set_field( $project_post, 'coordinator', $coordinator );
+				break;
+			}
+		}
+	}
+
 	$settings = epc_get_settings();
 	$settings['project_name'] = $title;
+	if ( '' !== $acronym ) {
+		$settings['acronym'] = $acronym;
+	}
+	if ( '' !== $start_date ) {
+		$settings['start_date'] = $start_date;
+	}
+	if ( '' !== $end_date ) {
+		$settings['end_date'] = $end_date;
+	}
+	if ( '' !== $programme ) {
+		$settings['programme'] = $programme;
+	}
+	if ( '' !== $agreement ) {
+		$settings['agreement_number'] = $agreement;
+	}
 	$thumb_id = (int) get_post_thumbnail_id( $project_post );
 	if ( $thumb_id ) {
 		$settings['project_logo_id'] = $thumb_id;
 	}
 	update_option( 'epc_settings', $settings );
-
-	$partners = isset( $item['partenaires'] ) && is_array( $item['partenaires'] ) ? $item['partenaires'] : array();
 	$p_created = 0;
 	$p_updated = 0;
 	$errors    = array();

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.5.1 – 24/12/2026
+- Synchronisation CRI : reprise du sigle déduit du titre, des dates de début et de fin extraites de la période, et des champs facultatifs coordinateur, programme, code de projet et financement lorsqu’ils existent côté CRI.
+- La période, le statut et le crédit sont conservés en texte (sans traitement URL).
+
 ## 1.5.0 – 24/12/2026
 - Synchronisation CRI : un bouton unique récupère un seul projet, choisi par l’URL de son site web la plus proche de celle du sous-site, avec ses partenaires, son logo et ses données principales (description, site, Facebook, LinkedIn, YouTube, lien livrable).
 - Livrables : envoi automatique du titre et du fichier PDF vers le projet CRI lors de l’enregistrement, et lors de la synchronisation ; suivi des ajouts, mises à jour et fichiers inchangés.
