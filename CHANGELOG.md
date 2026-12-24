@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.5.3 – 24/12/2026
+- Synchronisation CRI : retrait du préfixe « Privé : » ajouté par WordPress aux projets privés, afin de conserver le vrai titre et de ne plus fausser le sigle.
+- Sigle : les titres courts à tiret comme « We-net » donnent proprement « WE-NET ».
+
 ## 1.5.2 – 24/12/2026
 - Synchronisation CRI : dans un premier temps, le bouton unique assure uniquement la descente du projet et de ses partenaires vers le sous-site.
 - Remontée automatique des livrables désactivée jusqu’à définition de son fonctionnement ; le mécanisme et la route de réception côté CRI restent prêts pour la suite.

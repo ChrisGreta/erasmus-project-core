@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Erasmus Project Core
  * Description: Site-local project settings and content types for the Erasmus Project Universal theme.
- * Version: 1.5.2
+ * Version: 1.5.3
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Text Domain: erasmus-project-core
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EPC_VERSION', '1.5.2' );
+define( 'EPC_VERSION', '1.5.3' );
 define( 'EPC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'EPC_PLUGIN_FILE', plugin_basename( __FILE__ ) );
 

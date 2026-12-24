@@ -519,6 +519,9 @@ function epc_cri_hub_guess_acronym( $title ) {
 	if ( strlen( $title ) <= 16 && preg_match( '/^[A-Z0-9][A-Z0-9+.\/-]+$/', $title ) ) {
 		return $title;
 	}
+	if ( strlen( $title ) <= 16 && preg_match( '/^[A-Za-z0-9][A-Za-z0-9+.\/-]*-[A-Za-z0-9+.\/-]*$/', $title ) ) {
+		return strtoupper( $title );
+	}
 	return '';
 }
 
@@ -543,6 +546,7 @@ function epc_cri_hub_pull_project() {
 
 	$source_id   = absint( $item['id'] );
 	$title       = isset( $item['title'] ) ? sanitize_text_field( wp_specialchars_decode( wp_strip_all_tags( (string) $item['title'] ), ENT_QUOTES ) ) : '';
+	$title       = trim( (string) preg_replace( '/^(?:Priv[ée]|Private)\s*:\s*/iu', '', $title ) );
 	if ( ! $source_id || '' === $title ) {
 		return new WP_Error( 'epc_cri_hub_invalid', 'Le projet CRI correspondant est incomplet.' );
 	}
