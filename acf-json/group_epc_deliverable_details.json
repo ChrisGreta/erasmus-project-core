@@ -81,6 +81,26 @@
       "multiple": 0,
       "allow_null": 1,
       "ui": 1
+    },
+    {
+      "key": "field_epc_deliverable_license",
+      "label": "Creative Commons licence",
+      "name": "license",
+      "type": "select",
+      "required": 0,
+      "choices": {
+        "cc-by-sa": "CC BY-SA 4.0 — Attribution - ShareAlike",
+        "cc-by-nc-sa": "CC BY-NC-SA 4.0 — Attribution - NonCommercial - ShareAlike"
+      },
+      "default_value": "",
+      "allow_null": 1,
+      "multiple": 0,
+      "ui": 1,
+      "return_format": "value",
+      "placeholder": "No licence badge",
+      "allow_custom": 0,
+      "search_placeholder": "",
+      "instructions": "Choose the Creative Commons badge shown on the deliverable page and card. Leave empty for no badge."
     }
   ],
   "location": [
@@ -101,5 +121,5 @@
   "active": true,
   "description": "",
   "show_in_rest": 0,
-  "modified": 1767225600
+  "modified": 1798126800
 }

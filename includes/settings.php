@@ -35,6 +35,13 @@ function epc_default_settings() {
 	);
 }
 
+/**
+ * Official Erasmus+ funding disclaimer, used when no custom wording is saved.
+ */
+function epc_eu_default_disclaimer() {
+	return __( 'Funded by the European Union. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or the European Education and Culture Executive Agency (EACEA). Neither the European Union nor EACEA can be held responsible for them.', 'erasmus-project-core' );
+}
+
 function epc_is_valid_date( $value ) {
 	if ( ! is_string( $value ) || ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $matches ) ) {
 		return false;
@@ -210,7 +217,11 @@ function epc_render_settings_field( $args ) {
 	if ( in_array( $key, array( 'footer_menu', 'socials_enabled' ), true ) ) {
 		echo '<label><input type="checkbox" name="' . esc_attr( $name ) . '" value="1" ' . checked( 1, (int) $value, false ) . '> ' . esc_html__( 'Enabled', 'erasmus-project-core' ) . '</label>';
 	} elseif ( 'eu_disclaimer' === $key || 'manager_notice' === $key ) {
-		echo '<textarea class="large-text" rows="4" name="' . esc_attr( $name ) . '">' . esc_textarea( $value ) . '</textarea>';
+		$placeholder = 'eu_disclaimer' === $key ? epc_eu_default_disclaimer() : '';
+		echo '<textarea class="large-text" rows="4" name="' . esc_attr( $name ) . '" placeholder="' . esc_attr( $placeholder ) . '">' . esc_textarea( $value ) . '</textarea>';
+		if ( 'eu_disclaimer' === $key ) {
+			echo '<p class="description">' . esc_html__( 'Leave blank to display the official Erasmus+ funding disclaimer shown as placeholder.', 'erasmus-project-core' ) . '</p>';
+		}
 	} elseif ( 'project_logo_id' === $key ) {
 		$image = $value ? wp_get_attachment_image_url( $value, 'thumbnail' ) : '';
 		echo '<input type="hidden" id="epc-project-logo-id" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '">';
@@ -353,8 +364,9 @@ function epc_render_network_settings_page() {
 
 function epc_register_polylang_disclaimer() {
 	$settings = epc_get_settings();
-	if ( ! empty( $settings['eu_disclaimer'] ) && function_exists( 'pll_register_string' ) ) {
-		pll_register_string( 'epc-eu-disclaimer', $settings['eu_disclaimer'], 'Erasmus Project Core' );
+	$disclaimer = ! empty( $settings['eu_disclaimer'] ) ? $settings['eu_disclaimer'] : epc_eu_default_disclaimer();
+	if ( $disclaimer && function_exists( 'pll_register_string' ) ) {
+		pll_register_string( 'epc-eu-disclaimer', $disclaimer, 'Erasmus Project Core' );
 	}
 }
 add_action( 'init', 'epc_register_polylang_disclaimer' );

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.3.0 – 24/12/2026
+- Livrables : nouveau champ « Creative Commons licence » (CC BY-SA 4.0 ou CC BY-NC-SA 4.0) et badge affiché sur la fiche et les cartes, avec lien vers la licence.
+- Pied de page : logo « Co-funded by the European Union », code du projet et mention officielle Erasmus+ par défaut.
+- Import handbook : reprise de la licence des livrables et des logos locaux du projet et des partenaires (dossier examples/we-net/media).
+
 ## 1.2.1 – 23/12/2026
 - Correctif critique : apostrophe non échappée dans le bouton Supprimer des cartes Kanban qui provoquait une erreur fatale PHP sur tout le site.
 

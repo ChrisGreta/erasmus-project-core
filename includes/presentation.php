@@ -130,6 +130,76 @@ function epc_render_social_links() {
 	);
 }
 
+/**
+ * Creative Commons licences that can be displayed on a deliverable.
+ *
+ * @return array<string, array{label: string, badge: string, url: string}>
+ */
+function epc_get_license_types() {
+	$types = array(
+		'cc-by-sa'    => array(
+			'label' => 'CC BY-SA 4.0',
+			'badge' => 'cc-by-sa.png',
+			'url'   => 'https://creativecommons.org/licenses/by-sa/4.0/',
+		),
+		'cc-by-nc-sa' => array(
+			'label' => 'CC BY-NC-SA 4.0',
+			'badge' => 'cc-by-nc-sa.png',
+			'url'   => 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+		),
+	);
+	return apply_filters( 'epc_license_types', $types );
+}
+
+/**
+ * Licence selected on a deliverable, or an empty array when none is set.
+ */
+function epc_get_deliverable_license( $post_id ) {
+	$post_id = absint( $post_id );
+	if ( ! $post_id ) {
+		return array();
+	}
+	$slug  = epc_get_content_value( $post_id, 'license', 'license' );
+	$slug  = is_scalar( $slug ) ? sanitize_key( (string) $slug ) : '';
+	$types = epc_get_license_types();
+	if ( '' === $slug || ! isset( $types[ $slug ] ) ) {
+		return array();
+	}
+	$license         = $types[ $slug ];
+	$license['slug'] = $slug;
+	return $license;
+}
+
+/**
+ * Badge linked to the licence deed, used on deliverable pages and cards.
+ */
+function epc_deliverable_license_html( $post_id ) {
+	$license = epc_get_deliverable_license( $post_id );
+	if ( empty( $license ) ) {
+		return '';
+	}
+	$src = plugins_url( 'assets/cc/' . $license['badge'], EPC_PLUGIN_FILE );
+	$alt = sprintf(
+		/* translators: %s: Creative Commons licence name, e.g. CC BY-SA 4.0. */
+		__( 'Creative Commons licence: %s', 'erasmus-project-core' ),
+		$license['label']
+	);
+	return '<p class="epc-license"><a class="epc-license__link" rel="license noopener noreferrer" href="' . esc_url( $license['url'] ) . '" target="_blank"><img class="epc-license__badge" src="' . esc_url( $src ) . '" alt="' . esc_attr( $alt ) . '" width="120" height="45" loading="lazy" decoding="async"></a></p>';
+}
+
+function epc_deliverable_license_shortcode( $atts = array() ) {
+	$atts    = shortcode_atts( array( 'post_id' => 0 ), $atts, 'epc_deliverable_license' );
+	$post_id = absint( $atts['post_id'] );
+	if ( ! $post_id ) {
+		$post_id = get_the_ID();
+	}
+	if ( ! $post_id || 'epc_deliverable' !== get_post_type( $post_id ) ) {
+		return '';
+	}
+	return epc_deliverable_license_html( $post_id );
+}
+add_shortcode( 'epc_deliverable_license', 'epc_deliverable_license_shortcode' );
+
 function epc_project_footer_shortcode() {
 	$settings = epc_get_settings();
 	$central  = epc_central_settings();
@@ -138,6 +208,9 @@ function epc_project_footer_shortcode() {
 	$logo_url = $logo_id ? wp_get_attachment_image_url( $logo_id, 'medium' ) : '';
 	$eu_logo  = $settings['eu_logo_url'] ? $settings['eu_logo_url'] : $central['eu_logo_url'];
 	$eu_logo  = epc_valid_social_url( $eu_logo );
+	if ( ! $eu_logo ) {
+		$eu_logo = plugins_url( 'assets/eu/co-funded-by-the-eu.png', EPC_PLUGIN_FILE );
+	}
 
 	ob_start();
 	?>
@@ -148,22 +221,8 @@ function epc_project_footer_shortcode() {
 					<img class="epu-footer__logo" src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( $name ); ?>">
 				<?php endif; ?>
 				<p><strong><?php echo esc_html( $name ); ?></strong><?php if ( $settings['acronym'] ) : ?> (<?php echo esc_html( $settings['acronym'] ); ?>)<?php endif; ?></p>
-				<?php if ( $settings['agreement_number'] || $settings['start_date'] || $settings['end_date'] ) : ?>
-					<p><?php
-					$project_details = array();
-					if ( $settings['agreement_number'] ) {
-						$project_details[] = sprintf(
-							/* translators: %s: Erasmus+ agreement number. */
-							__( 'Agreement no. %s', 'erasmus-project-core' ),
-							$settings['agreement_number']
-						);
-					}
-					$period = trim( $settings['start_date'] . ( $settings['end_date'] ? ' – ' . $settings['end_date'] : '' ) );
-					if ( $period ) {
-						$project_details[] = $period;
-					}
-					echo esc_html( implode( ' · ', $project_details ) );
-					?></p>
+				<?php if ( $settings['start_date'] || $settings['end_date'] ) : ?>
+					<p><?php echo esc_html( trim( $settings['start_date'] . ( $settings['end_date'] ? ' – ' . $settings['end_date'] : '' ) ) ); ?></p>
 				<?php endif; ?>
 				<?php if ( $settings['manager_notice'] ) : ?>
 					<p><?php echo esc_html( $settings['manager_notice'] ); ?></p>
@@ -171,54 +230,26 @@ function epc_project_footer_shortcode() {
 				<?php echo epc_render_social_links(); ?>
 			</div>
 			<div class="epu-footer__legal">
-				<?php if ( $eu_logo ) : ?>
-					<img class="epu-footer__eu-logo" src="<?php echo esc_url( $eu_logo ); ?>" alt="<?php echo esc_attr__( 'Co-funded by the European Union', 'erasmus-project-core' ); ?>">
-				<?php endif; ?>
-				<?php
-				$disclaimer = $settings['eu_disclaimer'];
-				if ( $disclaimer && function_exists( 'pll__' ) ) {
-					$disclaimer = pll__( $disclaimer );
-				}
-				if ( $disclaimer ) :
-					?>
-					<p class="epu-footer__disclaimer"><?php echo esc_html( $disclaimer ); ?></p>
-				<?php endif; ?>
-				<?php
-				if ( ! empty( $settings['footer_menu'] ) && has_nav_menu( 'footer' ) ) {
-					wp_nav_menu(
-						array(
-							'theme_location' => 'footer',
-							'container'      => 'nav',
-							'container_aria_label' => __( 'Footer navigation', 'erasmus-project-core' ),
-							'depth'          => 1,
-						)
-					);
-				}
-				$legal_links = array(
-					'legal_mentions_url' => __( 'Legal notice', 'erasmus-project-core' ),
-					'privacy_url'        => __( 'Privacy policy', 'erasmus-project-core' ),
-					'cookies_url'        => __( 'Cookie preferences', 'erasmus-project-core' ),
-				);
-				$available_legal_links = array();
-				foreach ( $legal_links as $key => $label ) {
-					$url = $settings[ $key ] ? $settings[ $key ] : $central[ $key ];
-					if ( $url ) {
-						$available_legal_links[ $key ] = array(
-							'label' => $label,
-							'url'   => $url,
-						);
+				<div class="epu-footer__eu">
+					<?php if ( $eu_logo ) : ?>
+						<img class="epu-footer__eu-logo" src="<?php echo esc_url( $eu_logo ); ?>" alt="<?php echo esc_attr__( 'Co-funded by the European Union', 'erasmus-project-core' ); ?>">
+					<?php endif; ?>
+					<?php if ( $settings['agreement_number'] ) : ?>
+						<p class="epu-footer__eu-code"><?php echo esc_html( sprintf( /* translators: %s: Erasmus+ project code. */ __( 'Project code: %s', 'erasmus-project-core' ), $settings['agreement_number'] ) ); ?></p>
+					<?php endif; ?>
+					<?php
+					$disclaimer = $settings['eu_disclaimer'];
+					if ( '' === trim( (string) $disclaimer ) ) {
+						$disclaimer = epc_eu_default_disclaimer();
 					}
-				}
-				?>
-				<?php if ( $available_legal_links ) : ?>
-				<nav aria-label="<?php echo esc_attr_x( 'Legal information', 'footer navigation label', 'erasmus-project-core' ); ?>">
-					<ul>
-						<?php foreach ( $available_legal_links as $link ) : ?>
-							<li><a href="<?php echo esc_url( $link['url'] ); ?>"><?php echo esc_html( $link['label'] ); ?></a></li>
-						<?php endforeach; ?>
-					</ul>
-				</nav>
-				<?php endif; ?>
+					if ( $disclaimer && function_exists( 'pll__' ) ) {
+						$disclaimer = pll__( $disclaimer );
+					}
+					if ( $disclaimer ) :
+						?>
+						<p class="epu-footer__disclaimer"><?php echo esc_html( $disclaimer ); ?></p>
+					<?php endif; ?>
+				</div>
 			</div>
 		</div>
 	</footer>

@@ -107,6 +107,82 @@ function epc_handbook_upsert_post( $post_type, $key, $data, $status = 'publish' 
 }
 
 /**
+ * Resolve a bundled example image (filename only) shipped with the plugin.
+ *
+ * @param mixed $reference File name, e.g. we-net.png.
+ * @return string Absolute path, or an empty string.
+ */
+function epc_handbook_local_media_path( $reference ) {
+	if ( ! is_string( $reference ) || '' === trim( $reference ) ) {
+		return '';
+	}
+	$file = basename( trim( $reference ) );
+	if ( ! preg_match( '/^[A-Za-z0-9._-]+\.(?:png|jpe?g|webp|gif|svg)$/i', $file ) ) {
+		return '';
+	}
+	$path = EPC_PATH . 'examples/we-net/media/' . $file;
+	return is_file( $path ) ? $path : '';
+}
+
+/**
+ * Sideload a bundled logo into the media library and store it in an ACF image field.
+ * Reimporting the same file reuses the existing attachment.
+ *
+ * @param int    $post_id   Parent post ID.
+ * @param string $post_type Parent post type.
+ * @param string $field     ACF field holding the image.
+ * @param mixed  $reference Bundled file name.
+ * @return int Attachment ID, or 0.
+ */
+function epc_handbook_attach_logo( $post_id, $post_type, $field, $reference ) {
+	$post_id = absint( $post_id );
+	$path    = epc_handbook_local_media_path( $reference );
+	if ( ! $post_id || '' === $path ) {
+		return 0;
+	}
+	$signature = md5( $path . '|' . filemtime( $path ) );
+	$stored    = get_post_meta( $post_id, '_epc_logo_media', true );
+	$stored    = is_array( $stored ) ? $stored : array();
+	if ( isset( $stored[ $field ]['signature'], $stored[ $field ]['id'] ) && $stored[ $field ]['signature'] === $signature ) {
+		$attachment_id = absint( $stored[ $field ]['id'] );
+		if ( $attachment_id && get_post( $attachment_id ) ) {
+			epc_handbook_set_field( $post_id, $post_type, $field, $attachment_id );
+			return $attachment_id;
+		}
+	}
+
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+
+	$tmp = wp_tempnam( basename( $path ) );
+	if ( ! $tmp || ! copy( $path, $tmp ) ) {
+		return 0;
+	}
+	$attachment_id = media_handle_sideload(
+		array(
+			'name'     => basename( $path ),
+			'tmp_name' => $tmp,
+		),
+		$post_id,
+		get_the_title( $post_id )
+	);
+	if ( is_wp_error( $attachment_id ) ) {
+		if ( is_string( $tmp ) && file_exists( $tmp ) ) {
+			unlink( $tmp );
+		}
+		return 0;
+	}
+	$stored[ $field ] = array(
+		'id'        => (int) $attachment_id,
+		'signature' => $signature,
+	);
+	update_post_meta( $post_id, '_epc_logo_media', $stored );
+	epc_handbook_set_field( $post_id, $post_type, $field, (int) $attachment_id );
+	return (int) $attachment_id;
+}
+
+/**
  * Import a handbook payload. Existing posts and cards are updated through stable keys/external ids.
  *
  * @param array $data Decoded JSON.
@@ -172,6 +248,10 @@ function epc_handbook_import_payload( $data ) {
 				$value = sanitize_text_field( $value );
 			}
 			epc_handbook_set_field( $project_id, 'epc_project', $field, $value );
+		}
+
+		if ( ! empty( $project['logo'] ) ) {
+			epc_handbook_attach_logo( $project_id, 'epc_project', 'logo', $project['logo'] );
 		}
 
 		$settings = epc_get_settings();
@@ -252,6 +332,9 @@ function epc_handbook_import_payload( $data ) {
 				epc_handbook_set_field( $partner_id, 'partner', $field, $value );
 			}
 		}
+		if ( ! empty( $partner['logo'] ) ) {
+			epc_handbook_attach_logo( $partner_id, 'partner', 'logo', $partner['logo'] );
+		}
 		if ( isset( $partner['languages'] ) && is_array( $partner['languages'] ) ) {
 			update_post_meta( $partner_id, '_epc_partner_languages', epc_sanitize_language_list( $partner['languages'] ) );
 		}
@@ -289,6 +372,18 @@ function epc_handbook_import_payload( $data ) {
 			epc_handbook_set_field( $deliverable_id, 'epc_deliverable', 'deliverable_type', sanitize_text_field( (string) $deliverable['deliverable_type'] ) );
 		} elseif ( isset( $deliverable['type'] ) && is_scalar( $deliverable['type'] ) ) {
 			epc_handbook_set_field( $deliverable_id, 'epc_deliverable', 'deliverable_type', sanitize_text_field( (string) $deliverable['type'] ) );
+		}
+		$license = '';
+		if ( isset( $deliverable['license'] ) && is_scalar( $deliverable['license'] ) ) {
+			$license = sanitize_key( (string) $deliverable['license'] );
+		} elseif ( isset( $deliverable['licence'] ) && is_scalar( $deliverable['licence'] ) ) {
+			$license = sanitize_key( (string) $deliverable['licence'] );
+		}
+		if ( '' !== $license && function_exists( 'epc_get_license_types' ) ) {
+			$license_types = epc_get_license_types();
+			if ( isset( $license_types[ $license ] ) ) {
+				epc_handbook_set_field( $deliverable_id, 'epc_deliverable', 'license', $license );
+			}
 		}
 		$start = isset( $deliverable['start_date'] ) && is_scalar( $deliverable['start_date'] ) && epc_is_valid_date( (string) $deliverable['start_date'] ) ? (string) $deliverable['start_date'] : '';
 		$end   = isset( $deliverable['end_date'] ) && is_scalar( $deliverable['end_date'] ) && epc_is_valid_date( (string) $deliverable['end_date'] ) ? (string) $deliverable['end_date'] : '';

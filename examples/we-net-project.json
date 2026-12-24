@@ -23,7 +23,8 @@
     "contact": {
       "name": "Pierre Carrolaggi",
       "email": "pierre.carrolaggi@ac-clermont.fr"
-    }
+    },
+    "logo": "we-net.png"
   },
   "languages": [
     "en",
@@ -42,7 +43,8 @@
       "flag_code": "fr",
       "website": "https://www.greta-auvergne.fr",
       "contact_name": "Pierre Carrolaggi",
-      "contact_email": "pierre.carrolaggi@ac-clermont.fr"
+      "contact_email": "pierre.carrolaggi@ac-clermont.fr",
+      "logo": "greta.png"
     },
     {
       "key": "p2-fes",
@@ -56,7 +58,8 @@
       "title": "Richtungswechsel - Verein zur Förderung der Resozialisierung von Straftäter:innen",
       "acronym": "Richtungswechsel",
       "country": "Austria",
-      "flag_code": "at"
+      "flag_code": "at",
+      "logo": "richtungswechsel.png"
     },
     {
       "key": "p4-cire",
