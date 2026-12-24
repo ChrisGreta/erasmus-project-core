@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.4.0 – 24/12/2026
+- Page Extensions (site principal et réseau) : alerte de bienvenue « Run the Setup Wizard » comme Polylang, avec boutons « Run the Setup Wizard » / « Skip setup », croix de fermeture mémorisée par utilisateur et lien « Setup Wizard » dans la ligne du plugin.
+- L'alerte devient « Resume the Setup Wizard » si un assistant est en cours et disparaît automatiquement une fois le site créé.
+
 ## 1.3.0 – 24/12/2026
 - Livrables : nouveau champ « Creative Commons licence » (CC BY-SA 4.0 ou CC BY-NC-SA 4.0) et badge affiché sur la fiche et les cartes, avec lien vers la licence.
 - Pied de page : logo « Co-funded by the European Union », code du projet et mention officielle Erasmus+ par défaut.
