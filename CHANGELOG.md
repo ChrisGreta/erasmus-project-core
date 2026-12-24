@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.5.0 – 24/12/2026
+- Synchronisation CRI : un bouton unique récupère un seul projet, choisi par l’URL de son site web la plus proche de celle du sous-site, avec ses partenaires, son logo et ses données principales (description, site, Facebook, LinkedIn, YouTube, lien livrable).
+- Livrables : envoi automatique du titre et du fichier PDF vers le projet CRI lors de l’enregistrement, et lors de la synchronisation ; suivi des ajouts, mises à jour et fichiers inchangés.
+- Accès API CRI (identifiant WordPress et mot de passe d’application) géré dans le plugin ; l’ancien module de synchronisation du thème est retiré.
+
 ## 1.4.0 – 24/12/2026
 - Page Extensions (site principal et réseau) : alerte de bienvenue « Run the Setup Wizard » comme Polylang, avec boutons « Run the Setup Wizard » / « Skip setup », croix de fermeture mémorisée par utilisateur et lien « Setup Wizard » dans la ligne du plugin.
 - L'alerte devient « Resume the Setup Wizard » si un assistant est en cours et disparaît automatiquement une fois le site créé.
