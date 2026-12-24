@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.5.2 – 24/12/2026
+- Synchronisation CRI : dans un premier temps, le bouton unique assure uniquement la descente du projet et de ses partenaires vers le sous-site.
+- Remontée automatique des livrables désactivée jusqu’à définition de son fonctionnement ; le mécanisme et la route de réception côté CRI restent prêts pour la suite.
+
 ## 1.5.1 – 24/12/2026
 - Synchronisation CRI : reprise du sigle déduit du titre, des dates de début et de fin extraites de la période, et des champs facultatifs coordinateur, programme, code de projet et financement lorsqu’ils existent côté CRI.
 - La période, le statut et le crédit sont conservés en texte (sans traitement URL).

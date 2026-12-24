@@ -869,10 +869,6 @@ function epc_cri_hub_sync_handle() {
 		'pull' => is_wp_error( $pull ) ? array( 'error' => $pull->get_error_message() ) : $pull,
 		'push' => array( 'skipped' => true ),
 	);
-	if ( ! is_wp_error( $pull ) ) {
-		$push = epc_cri_hub_push_deliverables();
-		$sync['push'] = is_wp_error( $push ) ? array( 'error' => $push->get_error_message() ) : $push;
-	}
 	set_transient( 'epc_cri_hub_sync_result_' . get_current_user_id(), $sync, 10 * MINUTE_IN_SECONDS );
 	update_option( 'epc_cri_hub_last_sync', $sync, false );
 	wp_safe_redirect( admin_url( 'edit.php?post_type=epc_project&page=epc-cri-sync' ) );
@@ -936,7 +932,8 @@ function epc_cri_hub_auto_push_after_save( $post_id ) {
 		update_option( 'epc_cri_hub_last_auto_error', array( 'time' => time(), 'message' => implode( ' | ', $result['errors'] ) ), false );
 	}
 }
-add_action( 'acf/save_post', 'epc_cri_hub_auto_push_after_save', 30 );
+// Remontée automatique des livrables désactivée jusqu’à définition du fonctionnement avec le CRI.
+// add_action( 'acf/save_post', 'epc_cri_hub_auto_push_after_save', 30 );
 
 /**
  * Ajoute l'écran de synchronisation sous le menu Projets.
@@ -1002,7 +999,7 @@ function epc_cri_hub_sync_page() {
 			<div class="notice <?php echo 'success' === $auth_notice[0] ? 'notice-success' : 'notice-error'; ?> is-dismissible"><p><?php echo esc_html( (string) $auth_notice[1] ); ?></p></div>
 		<?php endif; ?>
 
-		<p><?php echo esc_html__( 'Un seul projet est synchronisé : celui dont l’URL du site web est la plus proche de l’adresse de ce sous-site parmi les projets hébergés par le CRI. Le bouton récupère le projet et ses partenaires depuis le CRI, puis envoie vers le CRI les livrables publiés de ce sous-site qui possèdent un fichier.', 'erasmus-project-core' ); ?></p>
+		<p><?php echo esc_html__( 'Un seul projet est synchronisé : celui dont l’URL du site web est la plus proche de l’adresse de ce sous-site parmi les projets hébergés par le CRI. Dans un premier temps, ce bouton récupère le projet et ses partenaires depuis le CRI. La remontée des livrables vers le CRI sera activée lorsque son fonctionnement aura été défini.', 'erasmus-project-core' ); ?></p>
 		<p><?php echo esc_html( sprintf( 'Adresse de ce sous-site : %s', home_url( '/' ) ) ); ?>
 		<?php if ( $source_id ) : ?><br><?php echo esc_html( sprintf( 'Projet CRI associé : fiche n°%d.', $source_id ) ); ?><?php endif; ?></p>
 
