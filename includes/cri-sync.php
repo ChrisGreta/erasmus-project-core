@@ -537,7 +537,8 @@ function epc_cri_hub_guess_acronym( $title ) {
  * @return array
  */
 function epc_cri_hub_ensure_coordinator_partner( $project_post, $coordinator ) {
-	$profile = function_exists( 'epc_default_greta_partner_profile' ) ? epc_default_greta_partner_profile( $coordinator ) : array();
+	$context = trim( (string) get_the_title( $project_post ) . ' ' . (string) get_post_meta( $project_post, '_epc_acronym', true ) . ' ' . (string) get_option( 'blogname' ) );
+	$profile = function_exists( 'epc_default_greta_partner_profile' ) ? epc_default_greta_partner_profile( $coordinator, '', $context ) : array();
 	if ( empty( $profile ) ) {
 		return array( 'status' => 'skipped' );
 	}

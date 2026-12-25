@@ -1324,7 +1324,11 @@ function epc_wizard_ensure_coordinator_partner( $state ) {
 			$coordinator = (string) get_field( 'coordinator', $project_post, false );
 		}
 	}
-	$profile = function_exists( 'epc_default_greta_partner_profile' ) ? epc_default_greta_partner_profile( $coordinator ) : array();
+	$context = isset( $state['project'] ) && is_array( $state['project'] ) ? trim( ( isset( $state['project']['project_name'] ) ? (string) $state['project']['project_name'] : '' ) . ' ' . ( isset( $state['project']['acronym'] ) ? (string) $state['project']['acronym'] : '' ) ) : '';
+	if ( '' === $context ) {
+		$context = (string) get_option( 'blogname' );
+	}
+	$profile = function_exists( 'epc_default_greta_partner_profile' ) ? epc_default_greta_partner_profile( $coordinator, '', $context ) : array();
 	if ( empty( $profile ) ) {
 		restore_current_blog();
 		return $state;

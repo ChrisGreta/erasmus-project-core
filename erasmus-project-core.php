@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Erasmus Project Core
  * Description: Site-local project settings and content types for the Erasmus Project Universal theme.
- * Version: 1.7.6
+ * Version: 1.7.7
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Text Domain: erasmus-project-core
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EPC_VERSION', '1.7.6' );
+define( 'EPC_VERSION', '1.7.7' );
 define( 'EPC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'EPC_PLUGIN_FILE', plugin_basename( __FILE__ ) );
 
@@ -43,11 +43,13 @@ require_once EPC_PATH . 'includes/cri-sync.php';
  * @param string $website     URL connue du coordonnateur.
  * @return array
  */
-function epc_default_greta_partner_profile( $coordinator = '', $website = '' ) {
+function epc_default_greta_partner_profile( $coordinator = '', $website = '', $context = '' ) {
 	$name = strtolower( remove_accents( trim( wp_strip_all_tags( (string) $coordinator ) ) ) );
+	$context_name = strtolower( remove_accents( trim( wp_strip_all_tags( (string) $context ) ) ) );
+	$haystack = trim( $name . ' ' . $context_name );
 	$url  = trim( (string) $website );
 	$host = strtolower( (string) wp_parse_url( preg_match( '#^https?://#i', $url ) ? $url : 'https://' . $url, PHP_URL_HOST ) );
-	$known = ( false !== strpos( $name, 'greta' ) && false !== strpos( $name, 'auvergne' ) );
+	$known = ( false !== strpos( $name, 'greta' ) || false !== strpos( $name, 'auvergne' ) || preg_match( '/\bwe[-\s]?net\b/i', $haystack ) );
 	if ( preg_match( '/(^|\.)(greta-auvergne\.fr|conseil-recherche-innovation\.net)$/', $host ) ) {
 		$known = true;
 	}

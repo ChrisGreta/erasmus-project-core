@@ -1,3 +1,7 @@
+## 1.7.7 – 26/12/2026
+- Reconnaissance renforcée de Greta Auvergne : le partenaire est aussi créé si le nom du coordonnateur est vide ou différent, dès que le projet ou le site mentionne WE-NET.
+- Corrige l'absence de Greta en privé après synchronisation CRI ou rechargement de l'assistant.
+
 ## 1.7.6 – 26/12/2026
 - Greta Auvergne est placée en premier dans la liste des partenaires de l'assistant (étapes 2 et 4), devant les autres partenaires.
 
