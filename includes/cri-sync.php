@@ -582,6 +582,33 @@ function epc_cri_hub_ensure_coordinator_partner( $project_post, $coordinator ) {
 }
 
 /**
+ * Rattrapage : crée Greta Auvergne dans les partenaires dès qu'un administrateur
+ * ouvre le sous-site, sans attendre un nouveau passage dans l'assistant.
+ */
+function epc_cri_hub_backfill_coordinator_partner() {
+	if ( wp_doing_ajax() || ! is_admin() || ! current_user_can( 'edit_posts' ) ) {
+		return;
+	}
+	$project_post = epc_cri_hub_local_project_id();
+	if ( ! $project_post ) {
+		return;
+	}
+	$coordinator = (string) get_post_meta( $project_post, '_epc_coordinator', true );
+	if ( '' === trim( $coordinator ) && function_exists( 'get_field' ) ) {
+		$coordinator = (string) get_field( 'coordinator', $project_post, false );
+	}
+	if ( '' === trim( $coordinator ) && function_exists( 'epc_get_settings' ) ) {
+		$settings    = epc_get_settings();
+		$coordinator = isset( $settings['coordinator'] ) ? (string) $settings['coordinator'] : '';
+	}
+	if ( '' === trim( $coordinator ) ) {
+		return;
+	}
+	epc_cri_hub_ensure_coordinator_partner( $project_post, $coordinator );
+}
+add_action( 'admin_init', 'epc_cri_hub_backfill_coordinator_partner', 25 );
+
+/**
  * Récupère le projet CRI le plus proche et met à jour le projet local et ses partenaires.
  *
  * @return array|WP_Error

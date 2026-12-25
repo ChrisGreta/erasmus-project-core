@@ -1,3 +1,6 @@
+## 1.7.5 – 26/12/2026
+- Le partenaire Greta Auvergne est créé automatiquement (statut privé) dès qu'un administrateur ouvre l'administration du sous-site, sans attendre de repasser par l'assistant. Le champ « Partner » du profil utilisateur propose alors Greta immédiatement.
+
 ## 1.7.4 – 26/12/2026
 - Greta Auvergne est ajoutée automatiquement comme partenaire (statut privé) si elle manque, pour permettre d'associer le compte de la personne qui traduira en français. Elle est reconnue par son nom ou par les URLs greta-auvergne.fr et conseil-recherche-innovation.net (y compris le sous-domaine new.).
 - L'assistant l'ajoute à l'étape Partenaires et à l'étape Comptes ; la synchronisation CRI la crée également si le projet CRI ne la renvoie pas dans ses partenaires.
