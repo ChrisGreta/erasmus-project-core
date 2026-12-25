@@ -9,7 +9,7 @@
 		return;
 	}
 
-	var index = 1;
+	var index = container.querySelectorAll('.epc-wizard-partner-row').length || 1;
 	addButton.addEventListener('click', function () {
 		var html = template.innerHTML.replace(/__INDEX__/g, String(index));
 		index += 1;

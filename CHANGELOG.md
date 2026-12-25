@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.6.0 – 25/12/2026
+- Assistant hybride : le même assistant se lance depuis le réseau (Sites > Créer un site projet) pour un nouveau sous-site, ou depuis un sous-site déjà créé (Réglages > Setup assistant, et alerte « Run the Setup Wizard » sur la page Extensions du site).
+- Sur un sous-site existant, l'assistant reprend ce qui est déjà en place : identité du projet, partenaires (préremplis, modifiables, sans doublon), langues Polylang, comptes traducteurs liés aux partenaires et palette de couleurs ; il ne crée pas de second site et ne change pas la visibilité.
+- Chaque étape est préremplie avec les valeurs du site ; les partenaires existants sont mis à jour et non recréés.
+
 ## 1.5.3 – 24/12/2026
 - Synchronisation CRI : retrait du préfixe « Privé : » ajouté par WordPress aux projets privés, afin de conserver le vrai titre et de ne plus fausser le sigle.
 - Sigle : les titres courts à tiret comme « We-net » donnent proprement « WE-NET ».
