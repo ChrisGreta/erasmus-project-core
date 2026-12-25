@@ -1,3 +1,7 @@
+## 1.7.3 – 26/12/2026
+- Assistant, étape 4 : plus aucune création de compte automatique. Pour chaque partenaire, on recherche et on associe un compte WordPress existant (nom, identifiant ou email), puis on lui affecte ses langues de traduction. Un compte déjà membre du site avec un autre rôle, un super-administrateur ou un compte déjà associé à un autre partenaire est refusé.
+- Le compte est facultatif : on peut poursuivre sans compte associé (les langues cochées sont enregistrées sur la fiche partenaire), puis rattacher un compte plus tard. Le champ email/login et la case de notification de création de compte disparaissent de l'étape 4.
+
 ## 1.7.2 – 25/12/2026
 - Assistant : bouton « ← Back to languages » en tête des étapes 4 (comptes) et 5 (couleurs) pour revenir à l'étape 3 et corriger la sélection des langues sans recréer le site ni les contenus.
 
