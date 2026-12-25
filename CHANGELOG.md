@@ -1,3 +1,8 @@
+## 1.6.1 – 25/12/2026
+- Assistant réseau, étape 1 : choix d'un projet hébergé par le CRI et préremplissage automatique du formulaire depuis les données de la synchronisation CRI (nom, sous-domaine déduit de l'URL du site, sigle, convention, programme, dates, coordinateur, financement, résumé) ; tous les champs restent modifiables.
+- L'identifiant du projet CRI choisi est conservé sur le projet créé.
+- Libellé du bouton clarifié : « Create the project site » (le site reste privé, c'est-à-dire visible des seuls administrateurs, jusqu'à l'étape finale qui le publie).
+
 # Journal des versions
 
 ## 1.6.0 – 25/12/2026

@@ -375,6 +375,7 @@ function epc_wizard_create_project_site() {
 			'coordinator'      => epc_wizard_clean_text( $input, 'coordinator' ),
 			'funding'          => isset( $input['funding'] ) && is_scalar( $input['funding'] ) ? sanitize_textarea_field( $input['funding'] ) : '',
 			'summary'          => $summary,
+			'cri_project_id'   => epc_wizard_clean_text( $input, 'cri_project_id' ),
 		),
 	);
 	update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
@@ -459,6 +460,9 @@ function epc_wizard_prepare_site( $site_id, $project ) {
 	epc_wizard_update_field( $project_id, 'coordinator', $project['coordinator'] );
 	epc_wizard_update_field( $project_id, 'funding', $project['funding'] );
 	epc_wizard_update_field( $project_id, 'website', '' );
+	if ( ! empty( $project['cri_project_id'] ) ) {
+		update_post_meta( $project_id, '_epc_cri_project_id', absint( $project['cri_project_id'] ) );
+	}
 
 	restore_current_blog();
 	return $project_id;
@@ -986,9 +990,161 @@ function epc_wizard_render_site_project_step() {
 	echo '</form>';
 }
 
+function epc_wizard_cri_auth_site_id() {
+	$auth = get_option( 'epc_cri_sync_auth', array() );
+	if ( is_array( $auth ) && ! empty( $auth['username'] ) && ! empty( $auth['password'] ) ) {
+		return absint( get_current_blog_id() );
+	}
+	$sites = function_exists( 'get_sites' ) ? get_sites( array( 'number' => 200, 'fields' => 'ids' ) ) : array();
+	foreach ( $sites as $site_id ) {
+		$site_auth = get_blog_option( (int) $site_id, 'epc_cri_sync_auth', array() );
+		if ( is_array( $site_auth ) && ! empty( $site_auth['username'] ) && ! empty( $site_auth['password'] ) ) {
+			return absint( $site_id );
+		}
+	}
+	return 0;
+}
+
+function epc_wizard_cri_projects() {
+	if ( ! function_exists( 'epc_cri_hub_fetch_projects' ) ) {
+		return new WP_Error( 'epc_wizard_cri_missing', __( 'The CRI sync module is not available.', 'erasmus-project-core' ) );
+	}
+	$auth_site = epc_wizard_cri_auth_site_id();
+	$cache_key = 'epc_wizard_cri_projects_' . absint( $auth_site );
+	$cached    = get_site_transient( $cache_key );
+	if ( is_array( $cached ) ) {
+		return $cached;
+	}
+	if ( $auth_site && $auth_site !== absint( get_current_blog_id() ) ) {
+		switch_to_blog( $auth_site );
+		$items = epc_cri_hub_fetch_projects();
+		restore_current_blog();
+	} else {
+		$items = epc_cri_hub_fetch_projects();
+	}
+	if ( is_wp_error( $items ) ) {
+		return $items;
+	}
+	set_site_transient( $cache_key, $items, 10 * MINUTE_IN_SECONDS );
+	return $items;
+}
+
+function epc_wizard_cri_slug( $website, $title ) {
+	$host    = strtolower( (string) wp_parse_url( (string) $website, PHP_URL_HOST ) );
+	$network = get_network();
+	$domain  = $network ? strtolower( $network->domain ) : '';
+	if ( '' !== $host && '' !== $domain && substr( $host, - strlen( $domain ) ) === $domain ) {
+		$slug = trim( substr( $host, 0, - strlen( $domain ) ), '.' );
+		$slug = sanitize_title( $slug );
+		if ( '' !== $slug && strlen( $slug ) <= 63 && preg_match( '/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug ) ) {
+			return $slug;
+		}
+	}
+	return sanitize_title( $title );
+}
+
+function epc_wizard_cri_prefill( $item ) {
+	$title = isset( $item['title'] ) ? sanitize_text_field( wp_specialchars_decode( wp_strip_all_tags( (string) $item['title'] ), ENT_QUOTES ) ) : '';
+	$title = trim( (string) preg_replace( '/^(?:Priv[ée]|Private)\s*:\s*/iu', '', $title ) );
+	$website = '';
+	if ( ! empty( $item['siteweb'] ) ) {
+		$website = (string) $item['siteweb'];
+	} elseif ( ! empty( $item['site_web'] ) ) {
+		$website = (string) $item['site_web'];
+	}
+	$acronym = '';
+	if ( ! empty( $item['acronym'] ) ) {
+		$acronym = sanitize_text_field( (string) $item['acronym'] );
+	} elseif ( function_exists( 'epc_cri_hub_guess_acronym' ) ) {
+		$acronym = epc_cri_hub_guess_acronym( $title );
+	}
+	$start_date = ! empty( $item['start_date'] ) && function_exists( 'epc_cri_hub_normalize_date' ) ? epc_cri_hub_normalize_date( (string) $item['start_date'] ) : '';
+	$end_date   = ! empty( $item['end_date'] ) && function_exists( 'epc_cri_hub_normalize_date' ) ? epc_cri_hub_normalize_date( (string) $item['end_date'] ) : '';
+	$periode    = ! empty( $item['periode'] ) ? sanitize_text_field( wp_strip_all_tags( (string) $item['periode'] ) ) : '';
+	if ( '' !== $periode && ( '' === $start_date || '' === $end_date ) && function_exists( 'epc_cri_hub_parse_periode' ) ) {
+		$parsed = epc_cri_hub_parse_periode( $periode );
+		if ( '' === $start_date && ! empty( $parsed[0] ) ) {
+			$start_date = $parsed[0];
+		}
+		if ( '' === $end_date && ! empty( $parsed[1] ) ) {
+			$end_date = $parsed[1];
+		}
+	}
+	$coordinator = ! empty( $item['coordinator'] ) ? sanitize_text_field( (string) $item['coordinator'] ) : '';
+	if ( '' === $coordinator && ! empty( $item['partenaires'] ) && is_array( $item['partenaires'] ) ) {
+		foreach ( $item['partenaires'] as $partner ) {
+			if ( ! is_array( $partner ) || empty( $partner['nature'] ) || empty( $partner['title'] ) ) {
+				continue;
+			}
+			$nature = is_array( $partner['nature'] ) ? implode( ' ', array_map( 'strval', $partner['nature'] ) ) : (string) $partner['nature'];
+			if ( false !== stripos( $nature, 'coordinat' ) || false !== stripos( $nature, 'porteur' ) ) {
+				$coordinator = sanitize_text_field( wp_strip_all_tags( (string) $partner['title'] ) );
+				break;
+			}
+		}
+	}
+	$summary = ! empty( $item['excerpt'] ) ? sanitize_textarea_field( wp_strip_all_tags( (string) $item['excerpt'] ) ) : '';
+	if ( '' === $summary && ! empty( $item['description'] ) ) {
+		$summary = sanitize_textarea_field( wp_strip_all_tags( (string) $item['description'] ) );
+	}
+	return array(
+		'cri_project_id'   => isset( $item['id'] ) ? absint( $item['id'] ) : 0,
+		'project_name'     => $title,
+		'site_slug'        => epc_wizard_cri_slug( $website, $title ),
+		'acronym'          => $acronym,
+		'agreement_number' => ! empty( $item['agreement_number'] ) ? sanitize_text_field( (string) $item['agreement_number'] ) : '',
+		'programme'        => ! empty( $item['programme'] ) ? sanitize_text_field( (string) $item['programme'] ) : '',
+		'start_date'       => $start_date,
+		'end_date'         => $end_date,
+		'coordinator'      => $coordinator,
+		'funding'          => ! empty( $item['funding'] ) ? sanitize_text_field( (string) $item['funding'] ) : '',
+		'summary'          => $summary,
+	);
+}
+
 function epc_wizard_render_project_step() {
 	echo '<h2>' . esc_html__( 'Step 1 — Project information (English source)', 'erasmus-project-core' ) . '</h2>';
+	$prefill  = array();
+	$projects = epc_wizard_cri_projects();
+	$selected = isset( $_GET['cri_project'] ) ? absint( $_GET['cri_project'] ) : 0;
+	if ( is_wp_error( $projects ) ) {
+		echo '<div class="notice notice-warning"><p>' . esc_html( sprintf( __( 'CRI data could not be loaded (%s). You can fill the form manually, or record the CRI API access on a project site and reload this page.', 'erasmus-project-core' ), $projects->get_error_message() ) ) . '</p></div>';
+	} elseif ( empty( $projects ) ) {
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'No project hosted by the CRI was found in the CRI API.', 'erasmus-project-core' ) . '</p></div>';
+	} else {
+		echo '<p>' . esc_html__( 'Choose a project hosted by the CRI: its name, subdomain, acronym, programme, dates, coordinator and summary are prefilled from the CRI sync data. Every field stays editable before the site is created.', 'erasmus-project-core' ) . '</p>';
+		echo '<form method="get" action="' . esc_url( network_admin_url( 'sites.php' ) ) . '" style="margin:0 0 1.5rem">';
+		echo '<input type="hidden" name="page" value="epc-project-wizard">';
+		echo '<label for="epc-cri-project" style="margin-right:.5rem">' . esc_html__( 'Project hosted by the CRI', 'erasmus-project-core' ) . '</label>';
+		echo '<select name="cri_project" id="epc-cri-project">';
+		foreach ( $projects as $project_item ) {
+			if ( ! is_array( $project_item ) || empty( $project_item['id'] ) ) {
+				continue;
+			}
+			$label   = isset( $project_item['title'] ) ? sanitize_text_field( wp_specialchars_decode( wp_strip_all_tags( (string) $project_item['title'] ), ENT_QUOTES ) ) : '';
+			$website = ! empty( $project_item['siteweb'] ) ? (string) $project_item['siteweb'] : ( ! empty( $project_item['site_web'] ) ? (string) $project_item['site_web'] : '' );
+			if ( '' !== $website ) {
+				$label .= ' — ' . $website;
+			}
+			echo '<option value="' . esc_attr( absint( $project_item['id'] ) ) . '"' . selected( $selected, absint( $project_item['id'] ), false ) . '>' . esc_html( $label ) . '</option>';
+		}
+		echo '</select> ';
+		echo submit_button( __( 'Prefill from the CRI', 'erasmus-project-core' ), 'secondary', 'epc-cri-prefill', false );
+		echo '</form>';
+		if ( $selected ) {
+			foreach ( $projects as $project_item ) {
+				if ( is_array( $project_item ) && isset( $project_item['id'] ) && absint( $project_item['id'] ) === $selected ) {
+					$prefill = epc_wizard_cri_prefill( $project_item );
+					break;
+				}
+			}
+			if ( empty( $prefill ) ) {
+				echo '<div class="notice notice-error"><p>' . esc_html__( 'This CRI project was not found in the API response.', 'erasmus-project-core' ) . '</p></div>';
+			}
+		}
+	}
 	epc_wizard_form_start( 1 );
+	echo '<input type="hidden" name="epc_project[cri_project_id]" value="' . esc_attr( isset( $prefill['cri_project_id'] ) ? absint( $prefill['cri_project_id'] ) : 0 ) . '">';
 	echo '<table class="form-table"><tbody>';
 	$fields = array(
 		'project_name'     => array( __( 'Project name in English', 'erasmus-project-core' ), 'text' ),
@@ -1003,11 +1159,12 @@ function epc_wizard_render_project_step() {
 		'summary'          => array( __( 'Project summary (English)', 'erasmus-project-core' ), 'textarea' ),
 	);
 	foreach ( $fields as $key => $field ) {
+		$value = isset( $prefill[ $key ] ) ? $prefill[ $key ] : '';
 		echo '<tr><th scope="row"><label for="epc-project-' . esc_attr( $key ) . '">' . esc_html( $field[0] ) . '</label></th><td>';
 		if ( 'textarea' === $field[1] ) {
-			echo '<textarea class="large-text" rows="4" id="epc-project-' . esc_attr( $key ) . '" name="epc_project[' . esc_attr( $key ) . ']"' . ( 'project_name' === $key ? ' required' : '' ) . '></textarea>';
+			echo '<textarea class="large-text" rows="4" id="epc-project-' . esc_attr( $key ) . '" name="epc_project[' . esc_attr( $key ) . ']"' . ( 'project_name' === $key ? ' required' : '' ) . '>' . esc_textarea( $value ) . '</textarea>';
 		} else {
-			echo '<input class="regular-text" id="epc-project-' . esc_attr( $key ) . '" type="' . esc_attr( $field[1] ) . '" name="epc_project[' . esc_attr( $key ) . ']"' . ( in_array( $key, array( 'project_name', 'site_slug' ), true ) ? ' required' : '' ) . '>';
+			echo '<input class="regular-text" id="epc-project-' . esc_attr( $key ) . '" type="' . esc_attr( $field[1] ) . '" name="epc_project[' . esc_attr( $key ) . ']" value="' . esc_attr( $value ) . '"' . ( in_array( $key, array( 'project_name', 'site_slug' ), true ) ? ' required' : '' ) . '>';
 			if ( 'site_slug' === $key ) {
 				$network = get_network();
 				echo ' .' . esc_html( $network ? $network->domain : '' );
@@ -1016,8 +1173,8 @@ function epc_wizard_render_project_step() {
 		echo '</td></tr>';
 	}
 	echo '</tbody></table>';
-	submit_button( __( 'Create private project site', 'erasmus-project-core' ) );
-	echo '</form><p>' . esc_html__( 'The new subsite remains non-public until the final step.', 'erasmus-project-core' ) . '</p>';
+	submit_button( __( 'Create the project site', 'erasmus-project-core' ) );
+	echo '</form><p>' . esc_html__( 'The new site stays private (visible to administrators only) until the final step publishes it.', 'erasmus-project-core' ) . '</p>';
 }
 
 function epc_wizard_render_partners_step( $state ) {
