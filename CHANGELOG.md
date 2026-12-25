@@ -1,3 +1,7 @@
+## 1.7.1 – 25/12/2026
+- Assistant, étape Langues : correction de la lecture Polylang dans l'administration réseau. Les langues du sous-site sont lues directement dans sa base (terms de taxonomie language + option polylang) au lieu d'appeler les fonctions Polylang, absentes quand le plugin n'est activé que sur le sous-site. Le message demandant une activation réseau disparaît.
+- L'attribution de la langue par défaut au projet et aux partenaires fonctionne aussi sans Polylang chargé (écriture directe de la relation de langue).
+
 ## 1.7.0 – 25/12/2026
 - Drapeau SVG automatique : le champ ACF « Flag SVG » (flag-svg) des partenaires est désormais rempli automatiquement depuis la bibliothèque locale de drapeaux (flag-icons) selon le code pays : SVG importé une seule fois dans la médiathèque puis rattaché au partenaire.
 - Remplissage à la synchronisation CRI, à l'enregistrement d'un partenaire (assistant ou administration) et rattrapage automatique des partenaires existants au premier chargement après mise à jour.

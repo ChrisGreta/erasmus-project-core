@@ -612,29 +612,111 @@ function epc_wizard_save_partners() {
 	update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
 }
 
+/**
+ * Reads the Polylang language configuration of a project site from its own database.
+ *
+ * Works from Network Admin even when Polylang is activated on the subsite only and
+ * its PHP functions are therefore not loaded.
+ *
+ * @param int $site_id Project site ID.
+ * @return array|WP_Error
+ */
 function epc_wizard_languages_for_site( $site_id ) {
-	switch_to_blog( $site_id );
-	if ( ! function_exists( 'pll_languages_list' ) || ! function_exists( 'pll_set_post_language' ) ) {
-		restore_current_blog();
-		return new WP_Error( 'epc_polylang_missing', __( 'Activate Polylang network-wide before configuring languages from Network Admin, then add languages on the project site.', 'erasmus-project-core' ) );
-	}
-	$slugs   = pll_languages_list( array( 'fields' => 'slug' ) );
-	$names   = pll_languages_list( array( 'fields' => 'name' ) );
-	$locales = pll_languages_list( array( 'fields' => 'locale' ) );
-	$default = function_exists( 'pll_default_language' ) ? pll_default_language( 'slug' ) : '';
+	global $wpdb;
+	switch_to_blog( absint( $site_id ) );
+
+	$settings = get_option( 'polylang' );
+	$default  = is_array( $settings ) && ! empty( $settings['default_lang'] ) ? sanitize_key( (string) $settings['default_lang'] ) : '';
+
+	$rows = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT t.slug, t.name, t.term_group, tt.description FROM {$wpdb->terms} AS t INNER JOIN {$wpdb->term_taxonomy} AS tt ON tt.term_id = t.term_id WHERE tt.taxonomy = %s ORDER BY t.term_group ASC, t.term_id ASC",
+			'language'
+		)
+	);
 	restore_current_blog();
 
 	$languages = array();
-	foreach ( $slugs as $index => $slug ) {
-		$languages[ sanitize_key( $slug ) ] = array(
-			'name'   => isset( $names[ $index ] ) ? sanitize_text_field( $names[ $index ] ) : sanitize_text_field( $slug ),
-			'locale' => isset( $locales[ $index ] ) ? sanitize_text_field( $locales[ $index ] ) : '',
-		);
+	if ( is_array( $rows ) ) {
+		foreach ( $rows as $row ) {
+			$slug = sanitize_key( (string) $row->slug );
+			if ( '' === $slug ) {
+				continue;
+			}
+			$meta   = maybe_unserialize( (string) $row->description );
+			$locale = is_array( $meta ) && ! empty( $meta['locale'] ) ? sanitize_text_field( (string) $meta['locale'] ) : $slug;
+			$languages[ $slug ] = array(
+				'name'   => sanitize_text_field( (string) $row->name ),
+				'locale' => $locale,
+			);
+		}
+	}
+	if ( empty( $languages ) ) {
+		return new WP_Error( 'epc_polylang_missing', __( 'No language found on the project site: add the project languages in its Polylang settings, then reload this page.', 'erasmus-project-core' ) );
+	}
+	if ( '' === $default || ! isset( $languages[ $default ] ) ) {
+		$keys    = array_keys( $languages );
+		$default = (string) $keys[0];
 	}
 	return array(
 		'languages' => $languages,
 		'default'   => sanitize_key( $default ),
 	);
+}
+
+/**
+ * Assigns a language to a post of the currently switched site, without relying on
+ * Polylang being loaded in the current request.
+ *
+ * @param int    $post_id Post ID on the switched site.
+ * @param string $slug    Polylang language slug.
+ * @return bool
+ */
+function epc_wizard_set_post_language( $post_id, $slug ) {
+	global $wpdb;
+	$post_id = absint( $post_id );
+	$slug    = sanitize_key( (string) $slug );
+	if ( ! $post_id || '' === $slug ) {
+		return false;
+	}
+	if ( function_exists( 'pll_set_post_language' ) ) {
+		pll_set_post_language( $post_id, $slug );
+		return true;
+	}
+	$term_taxonomy_id = (int) $wpdb->get_var(
+		$wpdb->prepare(
+			"SELECT tt.term_taxonomy_id FROM {$wpdb->terms} AS t INNER JOIN {$wpdb->term_taxonomy} AS tt ON tt.term_id = t.term_id WHERE tt.taxonomy = %s AND t.slug = %s LIMIT 1",
+			'language',
+			$slug
+		)
+	);
+	if ( ! $term_taxonomy_id ) {
+		return false;
+	}
+	$current = $wpdb->get_col(
+		$wpdb->prepare(
+			"SELECT tt.term_taxonomy_id FROM {$wpdb->term_taxonomy} AS tt INNER JOIN {$wpdb->term_relationships} AS tr ON tr.term_taxonomy_id = tt.term_taxonomy_id WHERE tt.taxonomy = %s AND tr.object_id = %d",
+			'language',
+			$post_id
+		)
+	);
+	foreach ( $current as $old ) {
+		if ( (int) $old === $term_taxonomy_id ) {
+			clean_post_cache( $post_id );
+			return true;
+		}
+		$wpdb->delete( $wpdb->term_relationships, array( 'object_id' => $post_id, 'term_taxonomy_id' => (int) $old ) );
+	}
+	$wpdb->insert(
+		$wpdb->term_relationships,
+		array(
+			'object_id'        => $post_id,
+			'term_taxonomy_id' => $term_taxonomy_id,
+			'term_order'       => 0,
+		)
+	);
+	clean_post_cache( $post_id );
+	return true;
 }
 
 function epc_wizard_is_english_language( $language ) {
@@ -674,11 +756,9 @@ function epc_wizard_save_languages() {
 	switch_to_blog( absint( $state['site_id'] ) );
 	update_option( 'epc_project_languages', $selected );
 	update_option( 'epc_project_source_language', $default_language );
-	if ( function_exists( 'pll_set_post_language' ) ) {
-		pll_set_post_language( absint( $state['project_id'] ), $default_language );
-		foreach ( $state['partner_ids'] as $partner_id ) {
-			pll_set_post_language( absint( $partner_id ), $default_language );
-		}
+	epc_wizard_set_post_language( absint( $state['project_id'] ), $default_language );
+	foreach ( $state['partner_ids'] as $partner_id ) {
+		epc_wizard_set_post_language( absint( $partner_id ), $default_language );
 	}
 	restore_current_blog();
 
