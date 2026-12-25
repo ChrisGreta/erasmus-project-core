@@ -1,3 +1,8 @@
+## 1.6.2 – 25/12/2026
+- Assistant sur un sous-site existant, étape 2 : simple liste en lecture seule des fiches Partenaires déjà présentes (nom, pays, email), puis bouton « Continue to languages ». Plus de saisie manuelle ni d'email obligatoire à cette étape.
+- Message affiché : pour ajouter ou modifier un partenaire, le faire sur new.cri, lancer Projets > Synchroniser avec le CRI puis relancer l'assistant ; le partenaire apparaît avec son email pour les comptes traducteurs.
+- Étape 4 (comptes traducteurs) : les partenaires sans email, ou sans langue sélectionnée, sont ignorés au lieu de bloquer ; ils pourront être traités lors d'une relance ultérieure. L'assistant peut aussi se poursuivre sans aucun partenaire.
+
 ## 1.6.1 – 25/12/2026
 - Assistant réseau, étape 1 : choix d'un projet hébergé par le CRI et préremplissage automatique du formulaire depuis les données de la synchronisation CRI (nom, sous-domaine déduit de l'URL du site, sigle, convention, programme, dates, coordinateur, financement, résumé) ; tous les champs restent modifiables.
 - L'identifiant du projet CRI choisi est conservé sur le projet créé.

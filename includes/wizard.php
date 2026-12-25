@@ -104,7 +104,11 @@ function epc_handle_network_wizard_step() {
 			}
 			break;
 		case 2:
-			epc_wizard_save_partners();
+			if ( 'site' === $mode ) {
+				epc_wizard_site_partners_continue();
+			} else {
+				epc_wizard_save_partners();
+			}
 			break;
 		case 3:
 			epc_wizard_save_languages();
@@ -706,7 +710,7 @@ function epc_wizard_create_partner_accounts() {
 	$valid = array();
 	$emails = array();
 
-	if ( ! $site_id || empty( $state['partner_ids'] ) ) {
+		if ( ! $site_id ) {
 		wp_die( esc_html__( 'Partner records are missing from this wizard.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
 	}
 
@@ -715,10 +719,9 @@ function epc_wizard_create_partner_accounts() {
 		$partner_id = absint( $partner_id );
 		$languages  = isset( $assignments[ $partner_id ] ) ? $assignments[ $partner_id ] : array();
 		$languages  = array_values( array_intersect( $languages, $targets ) );
-		$email      = epc_wizard_partner_email( $partner_id );
+				$email      = epc_wizard_partner_email( $partner_id );
 		if ( ! $email || empty( $languages ) ) {
-			restore_current_blog();
-			wp_die( esc_html__( 'Every partner needs a valid email and at least one selected non-English project language.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+			continue;
 		}
 		$valid[ $partner_id ] = array(
 			'email'     => $email,
@@ -1177,7 +1180,55 @@ function epc_wizard_render_project_step() {
 	echo '</form><p>' . esc_html__( 'The new site stays private (visible to administrators only) until the final step publishes it.', 'erasmus-project-core' ) . '</p>';
 }
 
+function epc_wizard_site_partners_continue() {
+	$state = epc_wizard_get_state();
+	if ( empty( $state['site_id'] ) ) {
+		wp_die( esc_html__( 'The project site is missing from this wizard.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
+	}
+	$state['partner_ids'] = epc_wizard_site_partner_ids();
+	$state['step']        = 3;
+	update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
+}
+
+function epc_wizard_render_site_partners_step( $state ) {
+	echo '<h2>' . esc_html__( 'Step 2 — Partners', 'erasmus-project-core' ) . '</h2>';
+	echo '<p>' . esc_html__( 'The partners below are the partner records already on this site, imported by the CRI sync. This list is read-only at this stage.', 'erasmus-project-core' ) . '</p>';
+	echo '<div class="notice notice-info"><p>' . esc_html__( 'To add or change a partner: edit the project on new.conseil-recherche-innovation.net (new.cri), then run Projets > Synchroniser avec le CRI on this site and relaunch this assistant. The new partner will appear here, with its email, for the translator accounts.', 'erasmus-project-core' ) . '</p></div>';
+	$ids  = isset( $state['partner_ids'] ) && is_array( $state['partner_ids'] ) ? array_map( 'absint', $state['partner_ids'] ) : array();
+	$rows = array();
+	switch_to_blog( absint( $state['site_id'] ) );
+	foreach ( $ids as $partner_id ) {
+		if ( ! $partner_id || 'partner' !== get_post_type( $partner_id ) ) {
+			continue;
+		}
+		$rows[] = array(
+			'name'    => get_the_title( $partner_id ),
+			'country' => epc_wizard_current_field( $partner_id, 'country' ),
+			'email'   => epc_wizard_partner_email( $partner_id ),
+		);
+	}
+	restore_current_blog();
+
+	if ( empty( $rows ) ) {
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'No partner record was found on this site yet. Add the partners on new.cri, run Projets > Synchroniser avec le CRI, then relaunch this assistant. You can also continue now: the accounts will be created during a later run.', 'erasmus-project-core' ) . '</p></div>';
+	} else {
+		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Partner', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Country', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Contact email', 'erasmus-project-core' ) . '</th></tr></thead><tbody>';
+		foreach ( $rows as $row ) {
+			echo '<tr><td>' . esc_html( $row['name'] ) . '</td><td>' . esc_html( '' !== $row['country'] ? $row['country'] : '—' ) . '</td><td>' . esc_html( '' !== $row['email'] ? $row['email'] : '—' ) . '</td></tr>';
+		}
+		echo '</tbody></table>';
+	}
+	epc_wizard_form_start( 2 );
+	echo '<p>' . esc_html( sprintf( _n( '%d partner record on this site.', '%d partner records on this site.', count( $rows ), 'erasmus-project-core' ), count( $rows ) ) ) . '</p>';
+	submit_button( __( 'Continue to languages', 'erasmus-project-core' ) );
+	echo '</form>';
+}
+
 function epc_wizard_render_partners_step( $state ) {
+	if ( 'site' === epc_wizard_mode() ) {
+		epc_wizard_render_site_partners_step( $state );
+		return;
+	}
 	echo '<h2>' . esc_html__( 'Step 2 — Select partners', 'erasmus-project-core' ) . '</h2>';
 	echo '<p>' . esc_html__( 'Edit the partners already on the site or add new ones. Each partner needs a unique contact email for account creation.', 'erasmus-project-core' ) . '</p>';
 	$site_url = get_site_url( absint( $state['site_id'] ) );
@@ -1293,7 +1344,7 @@ function epc_wizard_render_languages_step( $state ) {
 
 function epc_wizard_render_accounts_step( $state ) {
 	echo '<h2>' . esc_html__( 'Step 4 — Partner accounts and language assignments', 'erasmus-project-core' ) . '</h2>';
-	echo '<p>' . esc_html__( 'New users receive an account invitation. Existing network users are reused and added only to this project site. Each partner can be assigned one or more translation languages.', 'erasmus-project-core' ) . '</p>';
+		echo '<p>' . esc_html__( 'New users receive an account invitation. Existing network users are reused and added only to this project site. Each partner can be assigned one or more translation languages.', 'erasmus-project-core' ) . ' ' . esc_html__( 'Partners without an email are skipped: add their contact on new.cri, run Projets > Synchroniser avec le CRI, then relaunch this assistant.', 'erasmus-project-core' ) . '</p>';
 	switch_to_blog( absint( $state['site_id'] ) );
 	$partners = array();
 		foreach ( $state['partner_ids'] as $partner_id ) {
@@ -1317,13 +1368,19 @@ function epc_wizard_render_accounts_step( $state ) {
 	epc_wizard_form_start( 4 );
 	echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Partner', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Account email', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Translation languages', 'erasmus-project-core' ) . '</th></tr></thead><tbody>';
 	foreach ( $partners as $partner ) {
-		echo '<tr><td>' . esc_html( $partner['name'] ) . '</td><td>' . esc_html( $partner['email'] ) . '</td><td><fieldset>';
-				$current = isset( $partner['languages'] ) && is_array( $partner['languages'] ) ? $partner['languages'] : array();
-		foreach ( $languages as $slug => $label ) {
-			$checked = in_array( $slug, $current, true ) ? ' checked' : '';
-			echo '<label style="display:inline-block;margin:.15rem .75rem .15rem 0"><input type="checkbox" name="partner_languages[' . esc_attr( $partner['id'] ) . '][]" value="' . esc_attr( $slug ) . '"' . $checked . '> ' . esc_html( $label ) . '</label>';
+		echo '<tr><td>' . esc_html( $partner['name'] ) . '</td><td>' . esc_html( '' !== $partner['email'] ? $partner['email'] : '—' ) . '</td><td>';
+		if ( '' === $partner['email'] ) {
+			echo esc_html__( 'No email on the partner record: add the contact on new.cri, run Projets > Synchroniser avec le CRI, then relaunch this assistant to create this account.', 'erasmus-project-core' );
+		} else {
+			echo '<fieldset>';
+			$current = isset( $partner['languages'] ) && is_array( $partner['languages'] ) ? $partner['languages'] : array();
+			foreach ( $languages as $slug => $label ) {
+				$checked = in_array( $slug, $current, true ) ? ' checked' : '';
+				echo '<label style="display:inline-block;margin:.15rem .75rem .15rem 0"><input type="checkbox" name="partner_languages[' . esc_attr( $partner['id'] ) . '][]" value="' . esc_attr( $slug ) . '"' . $checked . '> ' . esc_html( $label ) . '</label>';
+			}
+			echo '</fieldset>';
 		}
-		echo '</fieldset></td></tr>';
+		echo '</td></tr>';
 	}
 	echo '</tbody></table>';
 	if ( empty( $languages ) ) {
