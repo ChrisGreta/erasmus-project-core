@@ -1,3 +1,6 @@
+## 1.7.6 – 26/12/2026
+- Greta Auvergne est placée en premier dans la liste des partenaires de l'assistant (étapes 2 et 4), devant les autres partenaires.
+
 ## 1.7.5 – 26/12/2026
 - Le partenaire Greta Auvergne est créé automatiquement (statut privé) dès qu'un administrateur ouvre l'administration du sous-site, sans attendre de repasser par l'assistant. Le champ « Partner » du profil utilisateur propose alors Greta immédiatement.
 

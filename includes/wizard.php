@@ -1375,10 +1375,13 @@ function epc_wizard_ensure_coordinator_partner( $state ) {
 	restore_current_blog();
 
 	$known_ids = isset( $state['partner_ids'] ) && is_array( $state['partner_ids'] ) ? array_map( 'absint', $state['partner_ids'] ) : array();
-	if ( $partner_id && ! in_array( $partner_id, $known_ids, true ) ) {
-		$known_ids[] = $partner_id;
-		$state['partner_ids'] = $known_ids;
-		update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
+	if ( $partner_id ) {
+		$known_ids = array_values( array_diff( $known_ids, array( $partner_id ) ) );
+		array_unshift( $known_ids, $partner_id );
+		if ( ! isset( $state['partner_ids'] ) || array_map( 'absint', (array) $state['partner_ids'] ) !== $known_ids ) {
+			$state['partner_ids'] = $known_ids;
+			update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
+		}
 	}
 	return $state;
 }
