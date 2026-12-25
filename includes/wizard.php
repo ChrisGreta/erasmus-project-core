@@ -484,6 +484,7 @@ function epc_wizard_update_field( $post_id, $field_name, $value ) {
 				'facebook_page' => 'field_65e71cf0bf390',
 				'country'       => 'field_epc_partner_country',
 				'flag_code'        => 'field_epc_partner_flag_code',
+				'flag-svg'         => 'field_65e732874dea4',
 			),
 			'epc_project' => array(
 				'acronym'          => 'field_epc_project_acronym',
@@ -598,6 +599,7 @@ function epc_wizard_save_partners() {
 		epc_wizard_update_field( $partner_id, 'contact_mail', $partner['email'] );
 		epc_wizard_update_field( $partner_id, 'country', $partner['country'] );
 		epc_wizard_update_field( $partner_id, 'flag_code', $partner['flag_code'] );
+		epc_partner_flag_svg_sync( $partner_id, $partner['flag_code'] );
 		epc_wizard_update_field( $partner_id, 'website', $partner['website'] );
 		epc_wizard_update_field( $partner_id, 'facebook_page', $partner['facebook_page'] );
 		$state['partner_ids'] = $created;

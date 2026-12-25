@@ -1,3 +1,8 @@
+## 1.7.0 – 25/12/2026
+- Drapeau SVG automatique : le champ ACF « Flag SVG » (flag-svg) des partenaires est désormais rempli automatiquement depuis la bibliothèque locale de drapeaux (flag-icons) selon le code pays : SVG importé une seule fois dans la médiathèque puis rattaché au partenaire.
+- Remplissage à la synchronisation CRI, à l'enregistrement d'un partenaire (assistant ou administration) et rattrapage automatique des partenaires existants au premier chargement après mise à jour.
+- Un SVG personnalisé téléchargé manuellement reste prioritaire ; un drapeau auto suit le code pays s'il change et est retiré si le drapeau est effacé. Repli sur le nom du pays quand flag_code est vide.
+
 ## 1.6.3 – 25/12/2026
 - Assistant, étape des comptes traducteurs : chaque partenaire a désormais un champ Email et un champ Login (identifiant WordPress) modifiables, préremplis (email de la fiche, login du compte existant s'il est déjà lié). Laisser l'email vide ignore le partenaire ; un login vide est déduit de l'email.
 - Case « Send the new accounts the WordPress notification email » cochée par défaut, à décocher pour créer les comptes sans aucun envoi de mail (phase de test).

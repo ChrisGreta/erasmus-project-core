@@ -425,6 +425,9 @@ function epc_cri_hub_upsert_partner( $partner, $project_post ) {
 		$flag_code = sanitize_key( (string) $partner['pays'][0]['code'] );
 	}
 	epc_cri_hub_set_field( $post_id, 'flag_code', $flag_code );
+	if ( function_exists( 'epc_partner_flag_svg_sync' ) ) {
+		epc_partner_flag_svg_sync( $post_id, $flag_code );
+	}
 
 	$logo_status = 'none';
 	if ( ! empty( $partner['logo'] ) ) {
