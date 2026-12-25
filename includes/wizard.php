@@ -904,6 +904,20 @@ function epc_wizard_finalize_site() {
 	$settings['project_name'] = $state['project']['project_name'];
 	$settings['coordinator']  = $state['project']['coordinator'];
 	$settings['funding']      = $state['project']['funding'];
+	if ( ! empty( $_FILES['epc_project_logo']['name'] ) ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		$logo_id = media_handle_upload( 'epc_project_logo', absint( $state['project_id'] ) );
+		if ( is_wp_error( $logo_id ) ) {
+			restore_current_blog();
+			wp_die( esc_html( $logo_id->get_error_message() ), '', array( 'response' => 400 ) );
+		}
+		$logo_id = absint( $logo_id );
+		$settings['project_logo_id'] = $logo_id;
+		set_post_thumbnail( absint( $state['project_id'] ), $logo_id );
+		epc_wizard_update_field( absint( $state['project_id'] ), 'logo', $logo_id );
+	}
 	$settings = epc_sanitize_settings( $settings );
 	update_option( 'epc_settings', $settings );
 
@@ -961,7 +975,7 @@ add_action( 'admin_post_epc_wizard_back_languages', 'epc_wizard_back_languages_h
 
 function epc_wizard_form_start( $step ) {
 	$action = 'network' === epc_wizard_mode() ? network_admin_url( 'admin-post.php' ) : admin_url( 'admin-post.php' );
-	echo '<form method="post" action="' . esc_url( $action ) . '">';
+	echo '<form method="post" action="' . esc_url( $action ) . '" enctype="multipart/form-data">';
 	echo '<input type="hidden" name="action" value="epc_network_wizard"><input type="hidden" name="epc_step" value="' . esc_attr( $step ) . '">';
 	wp_nonce_field( 'epc_wizard_step_' . $step );
 }
@@ -1576,10 +1590,24 @@ function epc_wizard_render_accounts_step( $state ) {
 }
 
 function epc_wizard_render_palette_step( $state ) {
-	echo '<h2>' . esc_html__( 'Step 5 — Project colours', 'erasmus-project-core' ) . '</h2>';
+	echo '<h2>' . esc_html__( 'Step 5 — Project logo and colours', 'erasmus-project-core' ) . '</h2>';
 	epc_wizard_back_to_languages_form();
-	echo '<p>' . esc_html__( 'The project site will become public after this step. Colours are checked for contrast before saving.', 'erasmus-project-core' ) . '</p>';
+	echo '<p>' . esc_html__( 'Upload the project logo, then adjust the colour palette. Colours are checked for contrast before saving.', 'erasmus-project-core' ) . '</p>';
 	epc_wizard_form_start( 5 );
+	$current_settings = array();
+	if ( ! empty( $state['site_id'] ) ) {
+		switch_to_blog( absint( $state['site_id'] ) );
+		$current_settings = epc_get_settings();
+		restore_current_blog();
+	}
+	$logo_id = isset( $current_settings['project_logo_id'] ) ? absint( $current_settings['project_logo_id'] ) : 0;
+	$logo_url = $logo_id ? wp_get_attachment_image_url( $logo_id, 'medium' ) : '';
+	echo '<table class="form-table"><tbody>';
+	echo '<tr><th scope="row"><label for="epc-project-logo">' . esc_html__( 'Project logo', 'erasmus-project-core' ) . '</label></th><td>';
+	echo '<input type="file" id="epc-project-logo" name="epc_project_logo" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml">';
+	echo '<p><img id="epc-project-logo-preview" src="' . esc_url( $logo_url ) . '" alt="" style="max-width:220px;max-height:110px;margin-top:.75rem;' . ( $logo_url ? '' : 'display:none;' ) . '"></p>';
+	echo '<p><button type="button" class="button" id="epc-suggest-palette">' . esc_html__( 'Suggest colours from the logo', 'erasmus-project-core' ) . '</button> <span id="epc-palette-status" class="description"></span></p>';
+	echo '</td></tr>';
 	$labels = array(
 		'primary'        => __( 'Primary', 'erasmus-project-core' ),
 		'secondary'      => __( 'Secondary', 'erasmus-project-core' ),
@@ -1588,19 +1616,13 @@ function epc_wizard_render_palette_step( $state ) {
 		'background_alt' => __( 'Alternative background', 'erasmus-project-core' ),
 		'text'            => __( 'Main text', 'erasmus-project-core' ),
 	);
-	echo '<table class="form-table"><tbody>';
-		$current_settings = array();
-	if ( ! empty( $state['site_id'] ) ) {
-		switch_to_blog( absint( $state['site_id'] ) );
-		$current_settings = epc_get_settings();
-		restore_current_blog();
-	}
 	$defaults = epc_default_settings();
 	foreach ( $labels as $key => $label ) {
 		$value = isset( $current_settings[ $key ] ) ? $current_settings[ $key ] : $defaults[ $key ];
 		echo '<tr><th scope="row"><label for="epc-palette-' . esc_attr( $key ) . '">' . esc_html( $label ) . '</label></th><td><input type="color" id="epc-palette-' . esc_attr( $key ) . '" name="epc_palette[' . esc_attr( $key ) . ']" value="' . esc_attr( $value ) . '"></td></tr>';
 	}
 	echo '</tbody></table>';
+	echo '<script>(function(){var input=document.getElementById("epc-project-logo"),preview=document.getElementById("epc-project-logo-preview"),button=document.getElementById("epc-suggest-palette"),status=document.getElementById("epc-palette-status");if(!input||!preview||!button){return;}var src=preview.getAttribute("src")||"";function setStatus(t){if(status){status.textContent=t||"";}}function hexToRgb(h){h=h.replace("#","");if(h.length===3){h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];}return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}function rgbToHsl(r,g,b){r/=255;g/=255;b/=255;var max=Math.max(r,g,b),min=Math.min(r,g,b),l=(max+min)/2,h=0,s=0;if(max!==min){var d=max-min;s=l>0.5?d/(2-max-min):d/(max+min);if(max===r){h=(g-b)/d+(g<b?6:0);}else if(max===g){h=(b-r)/d+2;}else{h=(r-g)/d+4;}h*=60;}return [h,s,l];}function hslToRgb(h,s,l){h=((h%360)+360)%360;var c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,r=0,g=0,b=0;if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];}function rgbToHex(r,g,b){return "#"+[r,g,b].map(function(v){var s=Math.max(0,Math.min(255,Math.round(v))).toString(16);return s.length<2?"0"+s:s;}).join("");}function hslToHex(h,s,l){var c=hslToRgb(h,s,l);return rgbToHex(c[0],c[1],c[2]);}function lum(h){var c=hexToRgb(h).map(function(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}function contrast(a,b){var x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);}function suggest(img){try{var c=document.createElement("canvas"),w=Math.min(160,img.naturalWidth||img.width),h=Math.max(1,Math.round((img.naturalHeight||img.height)*w/(img.naturalWidth||img.width)));c.width=w;c.height=h;var ctx=c.getContext("2d");ctx.drawImage(img,0,0,w,h);var d=ctx.getImageData(0,0,w,h).data,buckets={};for(var i=0;i<d.length;i+=4){var a=d[i+3];if(a<128){continue;}var r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);if(mx>245&&mn>235){continue;}if(mx<25){continue;}var sat=(mx-mn)/(mx||1);if(sat<0.12){continue;}var key=((r>>5)<<10)|((g>>5)<<5)|(b>>5);if(!buckets[key]){buckets[key]={n:0,r:0,g:0,b:0};}var q=buckets[key];q.n++;q.r+=r;q.g+=g;q.b+=b;}var list=Object.keys(buckets).map(function(k){var q=buckets[k];return {n:q.n,color:rgbToHsl(q.r/q.n,q.g/q.n,q.b/q.n)};}).sort(function(a,b){return b.n-a.n;});if(!list.length){throw new Error("no colour");}var h1=list[0].color[0],h2=list.length>1&&Math.abs(list[1].color[0]-h1)>25?list[1].color[0]:(h1+28)%360,h3=list.length>2&&Math.abs(list[2].color[0]-h1)>25?list[2].color[0]:(h1+185)%360;var text=hslToHex(h1,0.25,0.11),bg=hslToHex(h1,0.18,0.98),bgAlt=hslToHex(h1,0.18,0.94);var primary=hslToHex(h1,0.62,0.34);for(var l=0.34;l>0.16&&(contrast(primary,"#ffffff")<4.6||contrast(primary,bg)<4.6||contrast(primary,bgAlt)<4.6);l-=0.01){primary=hslToHex(h1,0.62,l);}var secondary=hslToHex(h2,0.55,0.30);for(var l2=0.30;l2>0.12&&contrast(secondary,"#ffffff")<4.6;l2-=0.01){secondary=hslToHex(h2,0.55,l2);}var accent=hslToHex(h3,0.68,0.62);for(var l3=0.62;l3<0.88&&(contrast(accent,secondary)<3.1||contrast(accent,text)<4.6);l3+=0.01){accent=hslToHex(h3,0.68,l3);}var vals={primary:primary,secondary:secondary,accent:accent,background:bg,background_alt:bgAlt,text:text};Object.keys(vals).forEach(function(k){var el=document.getElementById("epc-palette-"+k);if(el){el.value=vals[k];el.dispatchEvent(new Event("input",{bubbles:true}));}});setStatus("Palette proposée à partir du logo — ajustable.");}catch(e){setStatus("Impossible d’analyser ce logo ; choisissez les couleurs manuellement.");}}input.addEventListener("change",function(){var f=input.files&&input.files[0];if(!f){return;}src=URL.createObjectURL(f);preview.src=src;preview.style.display="block";preview.onload=function(){suggest(preview);};});button.addEventListener("click",function(){if(preview&&preview.src&&preview.complete&&preview.naturalWidth){suggest(preview);}else{setStatus("Choisissez d’abord un logo.");}});})();</script>';
 	submit_button( __( 'Publish the project site', 'erasmus-project-core' ) );
 	echo '</form>';
 }

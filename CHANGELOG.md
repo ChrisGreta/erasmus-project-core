@@ -1,3 +1,7 @@
+## 1.7.9 – 26/12/2026
+- Assistant, étape 5 : téléversement du logo projet avec aperçu ; le logo est enregistré comme logo du site, image à la une et champ logo du projet.
+- Bouton « Suggest colours from the logo » : analyse les couleurs dominantes du logo et propose une palette accessible pour les six champs, modifiable avant publication.
+
 ## 1.7.8 – 26/12/2026
 - Étape 4 : le sélecteur propose désormais tous les comptes WordPress existants, quel que soit leur rôle (administrateur, éditeur, abonné, traducteur, super-administrateur…).
 - Le compte choisi conserve son rôle ; les droits de traduction lui sont accordés pour le site. Un abonné du sous-site devient traducteur, un compte sans rôle y est ajouté comme traducteur.
