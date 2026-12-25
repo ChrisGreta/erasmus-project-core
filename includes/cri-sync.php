@@ -529,6 +529,59 @@ function epc_cri_hub_guess_acronym( $title ) {
 }
 
 /**
+ * Crée le partenaire Greta Auvergne en privé s'il manque dans la fiche projet,
+ * afin de pouvoir lui associer un compte traducteur français.
+ *
+ * @param int    $project_post Fiche projet.
+ * @param string $coordinator  Nom du coordonnateur.
+ * @return array
+ */
+function epc_cri_hub_ensure_coordinator_partner( $project_post, $coordinator ) {
+	$profile = function_exists( 'epc_default_greta_partner_profile' ) ? epc_default_greta_partner_profile( $coordinator ) : array();
+	if ( empty( $profile ) ) {
+		return array( 'status' => 'skipped' );
+	}
+	$ids = get_posts(
+		array(
+			'post_type'        => 'partner',
+			'post_status'      => array( 'publish', 'draft', 'pending', 'private' ),
+			'posts_per_page'   => -1,
+			'fields'           => 'ids',
+			'suppress_filters' => true,
+		)
+	);
+	foreach ( $ids as $id ) {
+		if ( function_exists( 'epc_partner_matches_greta_profile' ) && epc_partner_matches_greta_profile( $id, $profile ) ) {
+			return array( 'status' => 'existing', 'id' => absint( $id ) );
+		}
+	}
+	$id = wp_insert_post(
+		array(
+			'post_type'    => 'partner',
+			'post_status'  => 'private',
+			'post_title'   => $profile['name'],
+			'post_content' => '',
+			'post_author'  => get_current_user_id(),
+		),
+		true
+	);
+	if ( is_wp_error( $id ) ) {
+		return array( 'status' => 'error', 'error' => $profile['name'] . ' : ' . $id->get_error_message() );
+	}
+	$id = absint( $id );
+	epc_cri_hub_set_field( $id, 'website', $profile['website'] );
+	epc_cri_hub_set_field( $id, 'country', $profile['country'] );
+	epc_cri_hub_set_field( $id, 'flag_code', $profile['flag_code'] );
+	epc_cri_hub_set_field( $id, 'contact-name', $profile['contact_name'] );
+	epc_cri_hub_set_field( $id, 'contact_mail', $profile['email'] );
+	if ( function_exists( 'epc_partner_flag_svg_sync' ) ) {
+		epc_partner_flag_svg_sync( $id, $profile['flag_code'] );
+	}
+	update_post_meta( $id, '_epc_default_coordinator', '1' );
+	return array( 'status' => 'created', 'id' => $id );
+}
+
+/**
  * Récupère le projet CRI le plus proche et met à jour le projet local et ses partenaires.
  *
  * @return array|WP_Error
@@ -694,6 +747,13 @@ function epc_cri_hub_pull_project() {
 			$errors[] = $res['error'];
 		}
 	}
+	$coordinator_partner = epc_cri_hub_ensure_coordinator_partner( $project_post, $coordinator );
+	if ( 'created' === $coordinator_partner['status'] ) {
+		$p_created++;
+	} elseif ( isset( $coordinator_partner['error'] ) ) {
+		$errors[] = $coordinator_partner['error'];
+	}
+	$partners_total = count( $partners ) + ( 'created' === $coordinator_partner['status'] ? 1 : 0 );
 
 	update_option( 'epc_cri_hub_project_id', $source_id, false );
 	update_option( 'epc_cri_hub_target_project_id', $project_post, false );
@@ -706,7 +766,7 @@ function epc_cri_hub_pull_project() {
 		'match_score'      => round( (float) $item['_epc_match_score'] ),
 		'match_url'        => (string) $item['_epc_match_url'],
 		'source_url'       => isset( $item['url'] ) ? (string) $item['url'] : '',
-		'partners_total'   => count( $partners ),
+		'partners_total'   => isset( $partners_total ) ? $partners_total : count( $partners ),
 		'partners_created' => $p_created,
 		'partners_updated' => $p_updated,
 		'errors'           => $errors,

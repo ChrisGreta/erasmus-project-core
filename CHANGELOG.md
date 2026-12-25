@@ -1,3 +1,7 @@
+## 1.7.4 – 26/12/2026
+- Greta Auvergne est ajoutée automatiquement comme partenaire (statut privé) si elle manque, pour permettre d'associer le compte de la personne qui traduira en français. Elle est reconnue par son nom ou par les URLs greta-auvergne.fr et conseil-recherche-innovation.net (y compris le sous-domaine new.).
+- L'assistant l'ajoute à l'étape Partenaires et à l'étape Comptes ; la synchronisation CRI la crée également si le projet CRI ne la renvoie pas dans ses partenaires.
+
 ## 1.7.3 – 26/12/2026
 - Assistant, étape 4 : plus aucune création de compte automatique. Pour chaque partenaire, on recherche et on associe un compte WordPress existant (nom, identifiant ou email), puis on lui affecte ses langues de traduction. Un compte déjà membre du site avec un autre rôle, un super-administrateur ou un compte déjà associé à un autre partenaire est refusé.
 - Le compte est facultatif : on peut poursuivre sans compte associé (les langues cochées sont enregistrées sur la fiche partenaire), puis rattacher un compte plus tard. Le champ email/login et la case de notification de création de compte disparaissent de l'étape 4.

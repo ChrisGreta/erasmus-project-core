@@ -1310,7 +1310,81 @@ function epc_wizard_render_site_partners_step( $state ) {
 	echo '</form>';
 }
 
+function epc_wizard_ensure_coordinator_partner( $state ) {
+	if ( empty( $state['site_id'] ) ) {
+		return $state;
+	}
+	$site_id     = absint( $state['site_id'] );
+	$coordinator = isset( $state['project']['coordinator'] ) ? (string) $state['project']['coordinator'] : '';
+	switch_to_blog( $site_id );
+	if ( '' === trim( $coordinator ) && ! empty( $state['project_id'] ) ) {
+		$project_post = absint( $state['project_id'] );
+		$coordinator  = (string) get_post_meta( $project_post, '_epc_coordinator', true );
+		if ( '' === $coordinator && function_exists( 'get_field' ) ) {
+			$coordinator = (string) get_field( 'coordinator', $project_post, false );
+		}
+	}
+	$profile = function_exists( 'epc_default_greta_partner_profile' ) ? epc_default_greta_partner_profile( $coordinator ) : array();
+	if ( empty( $profile ) ) {
+		restore_current_blog();
+		return $state;
+	}
+	$partner_ids = get_posts(
+		array(
+			'post_type'        => 'partner',
+			'post_status'      => array( 'publish', 'draft', 'pending', 'private' ),
+			'posts_per_page'   => -1,
+			'fields'           => 'ids',
+			'suppress_filters' => true,
+		)
+	);
+	$partner_id = 0;
+	foreach ( $partner_ids as $candidate_id ) {
+		if ( function_exists( 'epc_partner_matches_greta_profile' ) && epc_partner_matches_greta_profile( $candidate_id, $profile ) ) {
+			$partner_id = absint( $candidate_id );
+			break;
+		}
+	}
+	if ( ! $partner_id ) {
+		$partner_id = wp_insert_post(
+			array(
+				'post_type'    => 'partner',
+				'post_status'  => 'draft',
+				'post_title'   => $profile['name'],
+				'post_content' => '',
+				'post_author'  => get_current_user_id(),
+			),
+			true
+		);
+		if ( is_wp_error( $partner_id ) ) {
+			restore_current_blog();
+			return $state;
+		}
+		$partner_id = absint( $partner_id );
+		epc_wizard_update_field( $partner_id, 'contact-name', $profile['contact_name'] );
+		epc_wizard_update_field( $partner_id, 'contact_mail', $profile['email'] );
+		epc_wizard_update_field( $partner_id, 'website', $profile['website'] );
+		epc_wizard_update_field( $partner_id, 'country', $profile['country'] );
+		epc_wizard_update_field( $partner_id, 'flag_code', $profile['flag_code'] );
+		if ( function_exists( 'epc_partner_flag_svg_sync' ) ) {
+			epc_partner_flag_svg_sync( $partner_id, $profile['flag_code'] );
+		}
+		update_post_meta( $partner_id, '_epc_wizard_email', strtolower( $profile['email'] ) );
+		update_post_meta( $partner_id, '_epc_default_coordinator', '1' );
+	}
+	restore_current_blog();
+
+	$known_ids = isset( $state['partner_ids'] ) && is_array( $state['partner_ids'] ) ? array_map( 'absint', $state['partner_ids'] ) : array();
+	if ( $partner_id && ! in_array( $partner_id, $known_ids, true ) ) {
+		$known_ids[] = $partner_id;
+		$state['partner_ids'] = $known_ids;
+		update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
+	}
+	return $state;
+}
+
 function epc_wizard_render_partners_step( $state ) {
+	$state = epc_wizard_ensure_coordinator_partner( $state );
 	if ( 'site' === epc_wizard_mode() ) {
 		epc_wizard_render_site_partners_step( $state );
 		return;
@@ -1429,6 +1503,7 @@ function epc_wizard_render_languages_step( $state ) {
 }
 
 function epc_wizard_render_accounts_step( $state ) {
+	$state = epc_wizard_ensure_coordinator_partner( $state );
 	echo '<h2>' . esc_html__( 'Step 4 — Partner accounts and language assignments', 'erasmus-project-core' ) . '</h2>';
 	epc_wizard_back_to_languages_form();
 	$site_id = absint( $state['site_id'] );
