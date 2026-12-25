@@ -1,1 +1,112 @@
-PD9waHAKLyoqCiAqIFBsdWdpbiBOYW1lOiBFcmFzbXVzIFByb2plY3QgQ29yZQogKiBEZXNjcmlwdGlvbjogU2l0ZS1sb2NhbCBwcm9qZWN0IHNldHRpbmdzIGFuZCBjb250ZW50IHR5cGVzIGZvciB0aGUgRXJhc211cyBQcm9qZWN0IFVuaXZlcnNhbCB0aGVtZS4KICogVmVyc2lvbjogMS43LjEyCiAqIFJlcXVpcmVzIGF0IGxlYXN0OiA2LjUKICogUmVxdWlyZXMgUEhQOiA3LjQKICogVGV4dCBEb21haW46IGVyYXNtdXMtcHJvamVjdC1jb3JlCiAqCiAqIEBwYWNrYWdlIEVyYXNtdXNQcm9qZWN0Q29yZQogKi8KCmlmICggISBkZWZpbmVkKCAnQUJTUEFUSCcgKSApIHsKCWV4aXQ7Cn0KCmRlZmluZSggJ0VQQ19WRVJTSU9OJywgJzEuNy4xMicgKTsKZGVmaW5lKCAnRVBDX1BBVEgnLCBwbHVnaW5fZGlyX3BhdGgoIF9fRklMRV9fICkgKTsKZGVmaW5lKCAnRVBDX1BMVUdJTl9GSUxFJywgcGx1Z2luX2Jhc2VuYW1lKCBfX0ZJTEVfXyApICk7CgpyZXF1aXJlX29uY2UgRVBDX1BBVEggLiAnaW5jbHVkZXMvcG9zdC10eXBlcy5waHAnOwpyZXF1aXJlX29uY2UgRVBDX1BBVEggLiAnaW5jbHVkZXMvc2V0dGluZ3MucGhwJzsKcmVxdWlyZV9vbmNlIEVQQ19QQVRIIC4gJ2luY2x1ZGVzL2xhbmd1YWdlcy5waHAnOwpyZXF1aXJlX29uY2UgRVBDX1BBVEggLiAnaW5jbHVkZXMvYWNmLWZpZWxkcy5waHAnOwpyZXF1aXJlX29uY2UgRVBDX1BBVEggLiAnaW5jbHVkZXMvZmxhZ3MucGhwJzsKcmVxdWlyZV9vbmNlIEVQQ19QQVRIIC4gJ2luY2x1ZGVzL3ByZXNlbnRhdGlvbi5waHAnOwpyZXF1aXJlX29uY2UgRVBDX1BBVEggLiAnaW5jbHVkZXMvdHJhbnNsYXRvcnMucGhwJzsKcmVxdWlyZV9vbmNlIEVQQ19QQVRIIC4gJ2luY2x1ZGVzL3BhcnRuZXItdXNlcnMucGhwJzsKcmVxdWlyZV9vbmNlIEVQQ19QQVRIIC4gJ2luY2x1ZGVzL2thbmJhbi5waHAnOwpyZXF1aXJlX29uY2UgRVBDX1BBVEggLiAnaW5jbHVkZXMva2FuYmFuLWFkbWluLnBocCc7CnJlcXVpcmVfb25jZSBFUENfUEFUSCAuICdpbmNsdWRlcy9kZWNrLnBocCc7CnJlcXVpcmVfb25jZSBFUENfUEFUSCAuICdpbmNsdWRlcy9oYW5kYm9vay1pbXBvcnQucGhwJzsKcmVxdWlyZV9vbmNlIEVQQ19QQVRIIC4gJ2luY2x1ZGVzL3dpemFyZC5waHAnOwpyZXF1aXJlX29uY2UgRVBDX1BBVEggLiAnaW5jbHVkZXMvc2V0dXAtd2l6YXJkLW5vdGljZS5waHAnOwpyZXF1aXJlX29uY2UgRVBDX1BBVEggLiAnaW5jbHVkZXMvY3JpLXN5bmMucGhwJzsKCgovKioKICogUHJvZmlsIHBhciBkw6lmYXV0IGR1IGNvb3Jkb25uYXRldXIgR3JldGEgQXV2ZXJnbmUsIHJlY29ubnUgcGFyIHNvbiBub20KICogb3UgcGFyIGwndW5lIGRlIHNlcyBVUkxzICh5IGNvbXByaXMgbGUgc291cy1kb21haW5lIG5ldy4gZHUgQ1JJKS4KICoKICogQHBhcmFtIHN0cmluZyAkY29vcmRpbmF0b3IgTm9tIGR1IGNvb3Jkb25uYXRldXIuCiAqIEBwYXJhbSBzdHJpbmcgJHdlYnNpdGUgICAgIFVSTCBjb25udWUgZHUgY29vcmRvbm5hdGV1ci4KICogQHJldHVybiBhcnJheQogKi8KZnVuY3Rpb24gZXBjX2RlZmF1bHRfZ3JldGFfcGFydG5lcl9wcm9maWxlKCAkY29vcmRpbmF0b3IgPSAnJywgJHdlYnNpdGUgPSAnJywgJGNvbnRleHQgPSAnJyApIHsKCSRuYW1lID0gc3RydG9sb3dlciggcmVtb3ZlX2FjY2VudHMoIHRyaW0oIHdwX3N0cmlwX2FsbF90YWdzKCAoc3RyaW5nKSAkY29vcmRpbmF0b3IgKSApICkgKTsKCSRjb250ZXh0X25hbWUgPSBzdHJ0b2xvd2VyKCByZW1vdmVfYWNjZW50cyggdHJpbSggd3Bfc3RyaXBfYWxsX3RhZ3MoIChzdHJpbmcpICRjb250ZXh0ICkgKSApICk7CgkkaGF5c3RhY2sgPSB0cmltKCAkbmFtZSAuICcgJyAuICRjb250ZXh0X25hbWUgKTsKCSR1cmwgID0gdHJpbSggKHN0cmluZykgJHdlYnNpdGUgKTsKCSRob3N0ID0gc3RydG9sb3dlciggKHN0cmluZykgd3BfcGFyc2VfdXJsKCBwcmVnX21hdGNoKCAnI15odHRwcz86Ly8jaScsICR1cmwgKSA/ICR1cmwgOiAnaHR0cHM6Ly8nIC4gJHVybCwgUEhQX1VSTF9IT1NUICkgKTsKCSRrbm93biA9ICggZmFsc2UgIT09IHN0cnBvcyggJG5hbWUsICdncmV0YScgKSB8fCBmYWxzZSAhPT0gc3RycG9zKCAkbmFtZSwgJ2F1dmVyZ25lJyApIHx8IHByZWdfbWF0Y2goICcvXGJ3ZVstXHNdP25ldFxiL2knLCAkaGF5c3RhY2sgKSApOwoJaWYgKCBwcmVnX21hdGNoKCAnLyhefFwuKShncmV0YS1hdXZlcmduZVwuZnJ8Y29uc2VpbC1yZWNoZXJjaGUtaW5ub3ZhdGlvblwubmV0KSQvJywgJGhvc3QgKSApIHsKCQkka25vd24gPSB0cnVlOwoJfQoJaWYgKCAhICRrbm93biApIHsKCQlyZXR1cm4gYXJyYXkoKTsKCX0KCXJldHVybiBhcnJheSgKCQknbmFtZScgICAgICAgICA9PiAnR3JldGEgQXV2ZXJnbmUnLAoJCSd3ZWJzaXRlJyAgICAgID0+ICdodHRwczovL3d3dy5ncmV0YS1hdXZlcmduZS5mcicsCgkJJ2NvdW50cnknICAgICAgPT4gJ0ZyYW5jZScsCgkJJ2ZsYWdfY29kZScgICAgPT4gJ2ZyJywKCQknY29udGFjdF9uYW1lJyA9PiAnUGllcnJlIENhcnJvbGFnZ2knLAoJCSdlbWFpbCcgICAgICAgID0+ICdwaWVycmUuY2Fycm9sYWdnaUBhYy1jbGVybW9udC5mcicsCgkpOwp9CgovKioKICogSW5kaXF1ZSBzaSB1bmUgZmljaGUgcGFydGVuYWlyZSBjb3JyZXNwb25kIGF1IGNvb3Jkb25uYXRldXIgR3JldGEgQXV2ZXJnbmUuCiAqCiAqIEBwYXJhbSBpbnQgICAkcG9zdF9pZCBGaWNoZSBwYXJ0ZW5haXJlLgogKiBAcGFyYW0gYXJyYXkgJHByb2ZpbGUgUHJvZmlsIGRlIHLDqWbDqXJlbmNlLgogKiBAcmV0dXJuIGJvb2wKICovCmZ1bmN0aW9uIGVwY19wYXJ0bmVyX21hdGNoZXNfZ3JldGFfcHJvZmlsZSggJHBvc3RfaWQsICRwcm9maWxlID0gYXJyYXkoKSApIHsKCSRwb3N0X2lkID0gYWJzaW50KCAkcG9zdF9pZCApOwoJaWYgKCAhICRwb3N0X2lkIHx8ICggZW1wdHkoICRwcm9maWxlICkgJiYgISBpc19hcnJheSggJHByb2ZpbGUgKSApICkgewoJCXJldHVybiBmYWxzZTsKCX0KCSRwcm9maWxlID0gJHByb2ZpbGUgPyAkcHJvZmlsZSA6IGVwY19kZWZhdWx0X2dyZXRhX3BhcnRuZXJfcHJvZmlsZSggJ0dyZXRhIEF1dmVyZ25lJyApOwoJaWYgKCBlbXB0eSggJHByb2ZpbGUgKSApIHsKCQlyZXR1cm4gZmFsc2U7Cgl9CgkkdGl0bGUgPSBzdHJ0b2xvd2VyKCByZW1vdmVfYWNjZW50cyggdHJpbSggd3Bfc3RyaXBfYWxsX3RhZ3MoIChzdHJpbmcpIGdldF90aGVfdGl0bGUoICRwb3N0X2lkICkgKSApICkgKTsKCSR0YXJnZXRfdGl0bGUgPSBzdHJ0b2xvd2VyKCByZW1vdmVfYWNjZW50cyggJHByb2ZpbGVbJ25hbWUnXSApICk7CglpZiAoICR0aXRsZSA9PT0gJHRhcmdldF90aXRsZSB8fCAoIGZhbHNlICE9PSBzdHJwb3MoICR0aXRsZSwgJ2dyZXRhJyApICYmIGZhbHNlICE9PSBzdHJwb3MoICR0aXRsZSwgJ2F1dmVyZ25lJyApICkgKSB7CgkJcmV0dXJuIHRydWU7Cgl9Cgkkd2Vic2l0ZSA9ICcnOwoJaWYgKCBmdW5jdGlvbl9leGlzdHMoICdnZXRfZmllbGQnICkgKSB7CgkJJHdlYnNpdGUgPSAoc3RyaW5nKSBnZXRfZmllbGQoICd3ZWJzaXRlJywgJHBvc3RfaWQsIGZhbHNlICk7Cgl9CglpZiAoICcnID09PSAkd2Vic2l0ZSApIHsKCQkkd2Vic2l0ZSA9IChzdHJpbmcpIGdldF9wb3N0X21ldGEoICRwb3N0X2lkLCAnX2VwY193ZWJzaXRlJywgdHJ1ZSApOwoJfQoJaWYgKCAnJyA9PT0gJHdlYnNpdGUgKSB7CgkJJHdlYnNpdGUgPSAoc3RyaW5nKSBnZXRfcG9zdF9tZXRhKCAkcG9zdF9pZCwgJ3dlYnNpdGUnLCB0cnVlICk7Cgl9CgkkaG9zdCA9IHN0cnRvbG93ZXIoIChzdHJpbmcpIHdwX3BhcnNlX3VybCggcHJlZ19tYXRjaCggJyNeaHR0cHM/Oi8vI2knLCAkd2Vic2l0ZSApID8gJHdlYnNpdGUgOiAnaHR0cHM6Ly8nIC4gJHdlYnNpdGUsIFBIUF9VUkxfSE9TVCApICk7CgkkaG9zdCA9IHByZWdfcmVwbGFjZSggJy9ed3d3XC4vJywgJycsICRob3N0ICk7CgkkaG9zdCA9IHByZWdfcmVwbGFjZSggJy9ebmV3XC4vJywgJycsICRob3N0ICk7CglpZiAoIGluX2FycmF5KCAkaG9zdCwgYXJyYXkoICdncmV0YS1hdXZlcmduZS5mcicsICdjb25zZWlsLXJlY2hlcmNoZS1pbm5vdmF0aW9uLm5ldCcgKSwgdHJ1ZSApICkgewoJCXJldHVybiB0cnVlOwoJfQoJcmV0dXJuIGZhbHNlOwp9CgpmdW5jdGlvbiBlcGNfbG9hZF90ZXh0ZG9tYWluKCkgewoJbG9hZF9wbHVnaW5fdGV4dGRvbWFpbiggJ2VyYXNtdXMtcHJvamVjdC1jb3JlJywgZmFsc2UsIGRpcm5hbWUoIHBsdWdpbl9iYXNlbmFtZSggX19GSUxFX18gKSApIC4gJy9sYW5ndWFnZXMnICk7Cn0KYWRkX2FjdGlvbiggJ2luaXQnLCAnZXBjX2xvYWRfdGV4dGRvbWFpbicgKTsK
+<?php
+/**
+ * Plugin Name: Erasmus Project Core
+ * Description: Site-local project settings and content types for the Erasmus Project Universal theme.
+ * Version: 1.7.13
+ * Requires at least: 6.5
+ * Requires PHP: 7.4
+ * Text Domain: erasmus-project-core
+ *
+ * @package ErasmusProjectCore
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'EPC_VERSION', '1.7.13' );
+define( 'EPC_PATH', plugin_dir_path( __FILE__ ) );
+define( 'EPC_PLUGIN_FILE', plugin_basename( __FILE__ ) );
+
+require_once EPC_PATH . 'includes/post-types.php';
+require_once EPC_PATH . 'includes/settings.php';
+require_once EPC_PATH . 'includes/languages.php';
+require_once EPC_PATH . 'includes/acf-fields.php';
+require_once EPC_PATH . 'includes/flags.php';
+require_once EPC_PATH . 'includes/presentation.php';
+require_once EPC_PATH . 'includes/translators.php';
+require_once EPC_PATH . 'includes/partner-users.php';
+require_once EPC_PATH . 'includes/kanban.php';
+require_once EPC_PATH . 'includes/kanban-admin.php';
+require_once EPC_PATH . 'includes/deck.php';
+require_once EPC_PATH . 'includes/handbook-import.php';
+require_once EPC_PATH . 'includes/wizard.php';
+require_once EPC_PATH . 'includes/setup-wizard-notice.php';
+require_once EPC_PATH . 'includes/cri-sync.php';
+
+
+/**
+ * Profil par défaut du coordonnateur Greta Auvergne, reconnu par son nom
+ * ou par l'une de ses URLs (y compris le sous-domaine new. du CRI).
+ *
+ * @param string $coordinator Nom du coordonnateur.
+ * @param string $website     URL connue du coordonnateur.
+ * @return array
+ */
+function epc_default_greta_partner_profile( $coordinator = '', $website = '', $context = '' ) {
+	$name = strtolower( remove_accents( trim( wp_strip_all_tags( (string) $coordinator ) ) ) );
+	$context_name = strtolower( remove_accents( trim( wp_strip_all_tags( (string) $context ) ) ) );
+	$haystack = trim( $name . ' ' . $context_name );
+	$url  = trim( (string) $website );
+	$host = strtolower( (string) wp_parse_url( preg_match( '#^https?://#i', $url ) ? $url : 'https://' . $url, PHP_URL_HOST ) );
+	$known = ( false !== strpos( $name, 'greta' ) || false !== strpos( $name, 'auvergne' ) || preg_match( '/\bwe[-\s]?net\b/i', $haystack ) );
+	if ( preg_match( '/(^|\.)(greta-auvergne\.fr|conseil-recherche-innovation\.net)$/', $host ) ) {
+		$known = true;
+	}
+	if ( ! $known ) {
+		return array();
+	}
+	return array(
+		'name'         => 'Greta Auvergne',
+		'website'      => 'https://www.greta-auvergne.fr',
+		'country'      => 'France',
+		'flag_code'    => 'fr',
+		'contact_name' => 'Pierre Carrolaggi',
+		'email'        => 'pierre.carrolaggi@ac-clermont.fr',
+	);
+}
+
+/**
+ * Indique si une fiche partenaire correspond au coordonnateur Greta Auvergne.
+ *
+ * @param int   $post_id Fiche partenaire.
+ * @param array $profile Profil de référence.
+ * @return bool
+ */
+function epc_partner_matches_greta_profile( $post_id, $profile = array() ) {
+	$post_id = absint( $post_id );
+	if ( ! $post_id || ( empty( $profile ) && ! is_array( $profile ) ) ) {
+		return false;
+	}
+	$profile = $profile ? $profile : epc_default_greta_partner_profile( 'Greta Auvergne' );
+	if ( empty( $profile ) ) {
+		return false;
+	}
+	$title = strtolower( remove_accents( trim( wp_strip_all_tags( (string) get_the_title( $post_id ) ) ) ) );
+	$target_title = strtolower( remove_accents( $profile['name'] ) );
+	if ( $title === $target_title || ( false !== strpos( $title, 'greta' ) && false !== strpos( $title, 'auvergne' ) ) ) {
+		return true;
+	}
+	$website = '';
+	if ( function_exists( 'get_field' ) ) {
+		$website = (string) get_field( 'website', $post_id, false );
+	}
+	if ( '' === $website ) {
+		$website = (string) get_post_meta( $post_id, '_epc_website', true );
+	}
+	if ( '' === $website ) {
+		$website = (string) get_post_meta( $post_id, 'website', true );
+	}
+	$host = strtolower( (string) wp_parse_url( preg_match( '#^https?://#i', $website ) ? $website : 'https://' . $website, PHP_URL_HOST ) );
+	$host = preg_replace( '/^www\./', '', $host );
+	$host = preg_replace( '/^new\./', '', $host );
+	if ( in_array( $host, array( 'greta-auvergne.fr', 'conseil-recherche-innovation.net' ), true ) ) {
+		return true;
+	}
+	return false;
+}
+
+function epc_load_textdomain() {
+	load_plugin_textdomain( 'erasmus-project-core', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}
+add_action( 'init', 'epc_load_textdomain' );
