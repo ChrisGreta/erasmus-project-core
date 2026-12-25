@@ -709,6 +709,9 @@ function epc_wizard_create_partner_accounts() {
 	$targets = array_values( array_diff( $allowed, array( $state['source_language'] ) ) );
 	$valid = array();
 	$emails = array();
+	$posted_emails = isset( $_POST['partner_emails'] ) && is_array( $_POST['partner_emails'] ) ? wp_unslash( $_POST['partner_emails'] ) : array();
+	$posted_logins = isset( $_POST['partner_logins'] ) && is_array( $_POST['partner_logins'] ) ? wp_unslash( $_POST['partner_logins'] ) : array();
+	$notify        = ! empty( $_POST['send_notification'] );
 
 		if ( ! $site_id ) {
 		wp_die( esc_html__( 'Partner records are missing from this wizard.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
@@ -718,14 +721,25 @@ function epc_wizard_create_partner_accounts() {
 	foreach ( $state['partner_ids'] as $partner_id ) {
 		$partner_id = absint( $partner_id );
 		$languages  = isset( $assignments[ $partner_id ] ) ? $assignments[ $partner_id ] : array();
-		$languages  = array_values( array_intersect( $languages, $targets ) );
-				$email      = epc_wizard_partner_email( $partner_id );
+				$languages  = array_values( array_intersect( $languages, $targets ) );
+		$posted_email = isset( $posted_emails[ $partner_id ] ) && is_scalar( $posted_emails[ $partner_id ] ) ? trim( (string) $posted_emails[ $partner_id ] ) : '';
+		$email        = '' !== $posted_email ? sanitize_email( $posted_email ) : epc_wizard_partner_email( $partner_id );
+		if ( '' !== $posted_email && ! is_email( $email ) ) {
+			$partner_title = get_the_title( $partner_id );
+			restore_current_blog();
+			wp_die( esc_html( sprintf( __( 'Enter a valid email address for %s, or leave it empty to skip this partner.', 'erasmus-project-core' ), $partner_title ) ), '', array( 'response' => 400 ) );
+		}
+		$login = isset( $posted_logins[ $partner_id ] ) && is_scalar( $posted_logins[ $partner_id ] ) ? sanitize_user( (string) $posted_logins[ $partner_id ], true ) : '';
 		if ( ! $email || empty( $languages ) ) {
 			continue;
+		}
+		if ( epc_wizard_partner_email( $partner_id ) !== $email ) {
+			epc_wizard_update_field( $partner_id, 'contact_mail', $email );
 		}
 		$valid[ $partner_id ] = array(
 			'email'     => $email,
 			'languages' => $languages,
+			'login'     => $login,
 		);
 		$emails[] = strtolower( $email );
 	}
@@ -736,7 +750,7 @@ function epc_wizard_create_partner_accounts() {
 	}
 
 	foreach ( $valid as $partner_id => $assignment ) {
-		$user_id = epc_wizard_provision_translator( $site_id, $partner_id, $assignment['email'], $assignment['languages'] );
+		$user_id = epc_wizard_provision_translator( $site_id, $partner_id, $assignment['email'], $assignment['languages'], $assignment['login'], $notify );
 		if ( is_wp_error( $user_id ) ) {
 			wp_die( esc_html( $user_id->get_error_message() ), '', array( 'response' => 400 ) );
 		}
@@ -752,7 +766,7 @@ function epc_wizard_create_partner_accounts() {
 	update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
 }
 
-function epc_wizard_provision_translator( $site_id, $partner_id, $email, $languages ) {
+function epc_wizard_provision_translator( $site_id, $partner_id, $email, $languages, $login = '', $notify = true ) {
 	$languages = epc_sanitize_language_list( is_array( $languages ) ? $languages : array( $languages ) );
 	if ( empty( $languages ) ) {
 		return new WP_Error( 'epc_translator_language_missing', __( 'Select at least one translation language for this partner.', 'erasmus-project-core' ) );
@@ -762,16 +776,20 @@ function epc_wizard_provision_translator( $site_id, $partner_id, $email, $langua
 
 	$user = get_user_by( 'email', $email );
 	$is_new = false;
-	if ( ! $user ) {
-		$local = strstr( $email, '@', true );
-		$base  = sanitize_user( $local, true );
-		$base  = $base ? $base : 'partner';
-		$login = $base;
-		$suffix = 1;
-		while ( username_exists( $login ) ) {
-			$login = $base . $suffix;
-			++$suffix;
+		if ( ! $user ) {
+		$requested = sanitize_user( (string) $login, true );
+		if ( '' === $requested ) {
+			$local     = strstr( $email, '@', true );
+			$requested = sanitize_user( (string) $local, true );
 		}
+		if ( '' === $requested ) {
+			$requested = 'partner';
+		}
+		if ( username_exists( $requested ) ) {
+			restore_current_blog();
+			return new WP_Error( 'epc_translator_login_taken', sprintf( __( 'The login %s is already used by another account. Choose another login, or use the email address of that account.', 'erasmus-project-core' ), $requested ) );
+		}
+		$login   = $requested;
 		$user_id = wp_insert_user(
 			array(
 				'user_login' => $login,
@@ -813,7 +831,7 @@ function epc_wizard_provision_translator( $site_id, $partner_id, $email, $langua
 	epc_set_partner_account_user( absint( $partner_id ), $user_id );
 	update_post_meta( absint( $partner_id ), '_epc_last_account_user', $user_id );
 	epc_wizard_update_field( $partner_id, 'account', $user_id );
-	if ( $is_new ) {
+		if ( $is_new && $notify ) {
 		wp_new_user_notification( $user_id, null, 'user' );
 	}
 
@@ -1344,16 +1362,19 @@ function epc_wizard_render_languages_step( $state ) {
 
 function epc_wizard_render_accounts_step( $state ) {
 	echo '<h2>' . esc_html__( 'Step 4 — Partner accounts and language assignments', 'erasmus-project-core' ) . '</h2>';
-		echo '<p>' . esc_html__( 'New users receive an account invitation. Existing network users are reused and added only to this project site. Each partner can be assigned one or more translation languages.', 'erasmus-project-core' ) . ' ' . esc_html__( 'Partners without an email are skipped: add their contact on new.cri, run Projets > Synchroniser avec le CRI, then relaunch this assistant.', 'erasmus-project-core' ) . '</p>';
+		echo '<p>' . esc_html__( 'Check, complete or change the email and the login (WordPress username) of each partner, then assign one or more translation languages. An existing account with the same email is reused and added only to this project site. Leave the email empty to skip a partner for now; if the login is empty it is derived from the email.', 'erasmus-project-core' ) . '</p>';
 	switch_to_blog( absint( $state['site_id'] ) );
 	$partners = array();
 		foreach ( $state['partner_ids'] as $partner_id ) {
 		$partner_id = absint( $partner_id );
+		$account_id = function_exists( 'epc_partner_account_user_id' ) ? absint( epc_partner_account_user_id( $partner_id ) ) : 0;
+		$account    = $account_id ? get_userdata( $account_id ) : false;
 		$partners[] = array(
-			'id'        => $partner_id,
-			'name'      => get_the_title( $partner_id ),
-			'email'     => epc_wizard_partner_email( $partner_id ),
-			'languages' => function_exists( 'epc_get_partner_languages' ) ? epc_get_partner_languages( $partner_id ) : array(),
+			'id'            => $partner_id,
+			'name'          => get_the_title( $partner_id ),
+			'email'         => epc_wizard_partner_email( $partner_id ),
+			'account_login' => $account ? $account->user_login : '',
+			'languages'     => function_exists( 'epc_get_partner_languages' ) ? epc_get_partner_languages( $partner_id ) : array(),
 		);
 	}
 	restore_current_blog();
@@ -1366,23 +1387,18 @@ function epc_wizard_render_accounts_step( $state ) {
 		$languages[ $language_slug ] = isset( $state['language_names'][ $language_slug ] ) ? $state['language_names'][ $language_slug ] : $language_slug;
 	}
 	epc_wizard_form_start( 4 );
-	echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Partner', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Account email', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Translation languages', 'erasmus-project-core' ) . '</th></tr></thead><tbody>';
+	echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Partner', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Account email', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Login (WordPress username)', 'erasmus-project-core' ) . '</th><th>' . esc_html__( 'Translation languages', 'erasmus-project-core' ) . '</th></tr></thead><tbody>';
 	foreach ( $partners as $partner ) {
-		echo '<tr><td>' . esc_html( $partner['name'] ) . '</td><td>' . esc_html( '' !== $partner['email'] ? $partner['email'] : '—' ) . '</td><td>';
-		if ( '' === $partner['email'] ) {
-			echo esc_html__( 'No email on the partner record: add the contact on new.cri, run Projets > Synchroniser avec le CRI, then relaunch this assistant to create this account.', 'erasmus-project-core' );
-		} else {
-			echo '<fieldset>';
-			$current = isset( $partner['languages'] ) && is_array( $partner['languages'] ) ? $partner['languages'] : array();
-			foreach ( $languages as $slug => $label ) {
-				$checked = in_array( $slug, $current, true ) ? ' checked' : '';
-				echo '<label style="display:inline-block;margin:.15rem .75rem .15rem 0"><input type="checkbox" name="partner_languages[' . esc_attr( $partner['id'] ) . '][]" value="' . esc_attr( $slug ) . '"' . $checked . '> ' . esc_html( $label ) . '</label>';
-			}
-			echo '</fieldset>';
+		echo '<tr><td>' . esc_html( $partner['name'] ) . '</td><td><input class="regular-text" type="email" name="partner_emails[' . esc_attr( $partner['id'] ) . ']" value="' . esc_attr( $partner['email'] ) . '"></td><td><input class="regular-text" type="text" name="partner_logins[' . esc_attr( $partner['id'] ) . ']" value="' . esc_attr( $partner['account_login'] ) . '" autocomplete="off"></td><td><fieldset>';
+		$current = isset( $partner['languages'] ) && is_array( $partner['languages'] ) ? $partner['languages'] : array();
+		foreach ( $languages as $slug => $label ) {
+			$checked = in_array( $slug, $current, true ) ? ' checked' : '';
+			echo '<label style="display:inline-block;margin:.15rem .75rem .15rem 0"><input type="checkbox" name="partner_languages[' . esc_attr( $partner['id'] ) . '][]" value="' . esc_attr( $slug ) . '"' . $checked . '> ' . esc_html( $label ) . '</label>';
 		}
-		echo '</td></tr>';
+		echo '</fieldset></td></tr>';
 	}
 	echo '</tbody></table>';
+	echo '<p><label><input type="checkbox" name="send_notification" value="1" checked> ' . esc_html__( 'Send the new accounts the WordPress notification email (account details and password reset link). Uncheck to create the accounts without sending any email, for example during test phases.', 'erasmus-project-core' ) . '</label></p>';
 	if ( empty( $languages ) ) {
 		echo '<p class="notice notice-error">' . esc_html__( 'Add at least one target language other than English before assigning translators.', 'erasmus-project-core' ) . '</p>';
 	}

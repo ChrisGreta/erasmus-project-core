@@ -1,3 +1,8 @@
+## 1.6.3 – 25/12/2026
+- Assistant, étape des comptes traducteurs : chaque partenaire a désormais un champ Email et un champ Login (identifiant WordPress) modifiables, préremplis (email de la fiche, login du compte existant s'il est déjà lié). Laisser l'email vide ignore le partenaire ; un login vide est déduit de l'email.
+- Case « Send the new accounts the WordPress notification email » cochée par défaut, à décocher pour créer les comptes sans aucun envoi de mail (phase de test).
+- Un login déjà utilisé par un autre compte est signalé par un message clair ; l'email saisi est enregistré sur la fiche partenaire.
+
 ## 1.6.2 – 25/12/2026
 - Assistant sur un sous-site existant, étape 2 : simple liste en lecture seule des fiches Partenaires déjà présentes (nom, pays, email), puis bouton « Continue to languages ». Plus de saisie manuelle ni d'email obligatoire à cette étape.
 - Message affiché : pour ajouter ou modifier un partenaire, le faire sur new.cri, lancer Projets > Synchroniser avec le CRI puis relancer l'assistant ; le partenaire apparaît avec son email pour les comptes traducteurs.
