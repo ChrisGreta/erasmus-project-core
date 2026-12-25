@@ -822,17 +822,6 @@ function epc_wizard_assign_partner_accounts() {
 			restore_current_blog();
 			wp_die( esc_html( sprintf( __( 'The selected account for %s does not exist. Reload the step and search again.', 'erasmus-project-core' ), $partner_title ) ), '', array( 'response' => 400 ) );
 		}
-		if ( is_super_admin( $user_id ) ) {
-			restore_current_blog();
-			wp_die( esc_html( sprintf( __( 'The account selected for %s is a network administrator and cannot be restricted to one project language. Choose another existing account.', 'erasmus-project-core' ), $partner_title ) ), '', array( 'response' => 400 ) );
-		}
-		if ( is_user_member_of_blog( $user_id, $site_id ) ) {
-			$site_user = new WP_User( $user_id );
-			if ( array( 'epc_translator' ) !== array_values( (array) $site_user->roles ) ) {
-				restore_current_blog();
-				wp_die( esc_html( sprintf( __( 'The account selected for %s already has another role on this project site. Choose another existing account.', 'erasmus-project-core' ), $partner_title ) ), '', array( 'response' => 400 ) );
-			}
-		}
 		if ( isset( $seen_users[ $user_id ] ) ) {
 			restore_current_blog();
 			wp_die( esc_html__( 'An existing account can only be associated with one partner in this project.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
@@ -855,12 +844,20 @@ function epc_wizard_assign_partner_accounts() {
 			restore_current_blog();
 			wp_die( esc_html__( 'An existing account is already associated with another partner. Detach it from that partner first.', 'erasmus-project-core' ), '', array( 'response' => 400 ) );
 		}
-		if ( ! is_user_member_of_blog( $user_id, $site_id ) ) {
+		if ( ! is_super_admin( $user_id ) && ! is_user_member_of_blog( $user_id, $site_id ) ) {
 			$added = add_user_to_blog( $site_id, $user_id, 'epc_translator' );
 			if ( is_wp_error( $added ) ) {
 				restore_current_blog();
 				wp_die( esc_html( $added->get_error_message() ), '', array( 'response' => 400 ) );
 			}
+		}
+		if ( ! is_super_admin( $user_id ) ) {
+			$site_user = new WP_User( $user_id );
+			$roles = array_values( (array) $site_user->roles );
+			if ( array( 'subscriber' ) === $roles ) {
+				$site_user->set_role( 'epc_translator' );
+			}
+			$site_user->add_cap( 'epc_translate_content', true );
 		}
 		update_user_meta( $user_id, epc_translator_languages_meta_key( $site_id ), $languages );
 		update_user_meta( $user_id, epc_translator_language_meta_key( $site_id ), $languages[0] );
@@ -1514,7 +1511,7 @@ function epc_wizard_render_accounts_step( $state ) {
 	echo '<h2>' . esc_html__( 'Step 4 — Partner accounts and language assignments', 'erasmus-project-core' ) . '</h2>';
 	epc_wizard_back_to_languages_form();
 	$site_id = absint( $state['site_id'] );
-	echo '<p>' . esc_html__( 'Associate each partner with an existing WordPress account by searching on its name, login or email, then choose its translation languages. No account is created here. The account is optional: you can continue without one and attach an existing account later from the partner record.', 'erasmus-project-core' ) . '</p>';
+	echo '<p>' . esc_html__( 'Associate each partner with any existing WordPress account by searching on its name, login or email, whatever its role, then choose its translation languages. No account is created here. The account is optional: you can continue without one and attach an existing account later from the partner record.', 'erasmus-project-core' ) . '</p>';
 	switch_to_blog( $site_id );
 	$partners = array();
 	foreach ( $state['partner_ids'] as $partner_id ) {
@@ -1537,15 +1534,6 @@ function epc_wizard_render_accounts_step( $state ) {
 		)
 	);
 	foreach ( $all_users as $user ) {
-		if ( is_super_admin( $user->ID ) ) {
-			continue;
-		}
-		if ( is_user_member_of_blog( $user->ID, $site_id ) ) {
-			$site_user = new WP_User( $user->ID );
-			if ( array( 'epc_translator' ) !== array_values( (array) $site_user->roles ) ) {
-				continue;
-			}
-		}
 		$accounts[ $user->ID ] = $user->display_name . ' (' . $user->user_login . ' — ' . $user->user_email . ')';
 	}
 	restore_current_blog();

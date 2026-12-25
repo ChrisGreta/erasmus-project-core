@@ -26,7 +26,13 @@ function epc_translator_languages_meta_key( $blog_id = 0 ) {
 function epc_is_translator( $user_id = 0 ) {
 	$user_id = $user_id ? absint( $user_id ) : get_current_user_id();
 	$user    = get_userdata( $user_id );
-	return $user && in_array( 'epc_translator', (array) $user->roles, true );
+	if ( ! $user ) {
+		return false;
+	}
+	if ( in_array( 'epc_translator', (array) $user->roles, true ) ) {
+		return true;
+	}
+	return ! empty( epc_translator_languages( $user_id ) );
 }
 
 function epc_translator_languages( $user_id = 0 ) {

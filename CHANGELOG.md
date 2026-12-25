@@ -1,3 +1,7 @@
+## 1.7.8 – 26/12/2026
+- Étape 4 : le sélecteur propose désormais tous les comptes WordPress existants, quel que soit leur rôle (administrateur, éditeur, abonné, traducteur, super-administrateur…).
+- Le compte choisi conserve son rôle ; les droits de traduction lui sont accordés pour le site. Un abonné du sous-site devient traducteur, un compte sans rôle y est ajouté comme traducteur.
+
 ## 1.7.7 – 26/12/2026
 - Reconnaissance renforcée de Greta Auvergne : le partenaire est aussi créé si le nom du coordonnateur est vide ou différent, dès que le projet ou le site mentionne WE-NET.
 - Corrige l'absence de Greta en privé après synchronisation CRI ou rechargement de l'assistant.
