@@ -976,6 +976,31 @@ function epc_wizard_finalize_site() {
 	return $site_id;
 }
 
+function epc_wizard_back_to_languages_form() {
+	$action = 'network' === epc_wizard_mode() ? network_admin_url( 'admin-post.php' ) : admin_url( 'admin-post.php' );
+	echo '<form method="post" action="' . esc_url( $action ) . '" style="margin:0 0 1em">';
+	echo '<input type="hidden" name="action" value="epc_wizard_back_languages">';
+	wp_nonce_field( 'epc_wizard_back_languages' );
+	submit_button( __( '← Back to languages', 'erasmus-project-core' ), 'secondary', 'submit', false );
+	echo '</form>';
+}
+
+function epc_wizard_back_languages_handle() {
+	if ( ! epc_wizard_user_can_run() ) {
+		wp_die( esc_html__( 'You are not allowed to configure this project site.', 'erasmus-project-core' ), '', array( 'response' => 403 ) );
+	}
+	check_admin_referer( 'epc_wizard_back_languages' );
+	$state = epc_wizard_get_state();
+	if ( ! empty( $state['step'] ) && (int) $state['step'] >= 4 ) {
+		$state['step'] = 3;
+		update_user_meta( get_current_user_id(), epc_wizard_state_key(), $state );
+	}
+	$url = 'network' === epc_wizard_mode() ? network_admin_url( 'sites.php?page=epc-project-wizard' ) : epc_site_wizard_url();
+	wp_safe_redirect( $url );
+	exit;
+}
+add_action( 'admin_post_epc_wizard_back_languages', 'epc_wizard_back_languages_handle' );
+
 function epc_wizard_form_start( $step ) {
 	$action = 'network' === epc_wizard_mode() ? network_admin_url( 'admin-post.php' ) : admin_url( 'admin-post.php' );
 	echo '<form method="post" action="' . esc_url( $action ) . '">';
@@ -1444,6 +1469,7 @@ function epc_wizard_render_languages_step( $state ) {
 
 function epc_wizard_render_accounts_step( $state ) {
 	echo '<h2>' . esc_html__( 'Step 4 — Partner accounts and language assignments', 'erasmus-project-core' ) . '</h2>';
+	epc_wizard_back_to_languages_form();
 		echo '<p>' . esc_html__( 'Check, complete or change the email and the login (WordPress username) of each partner, then assign one or more translation languages. An existing account with the same email is reused and added only to this project site. Leave the email empty to skip a partner for now; if the login is empty it is derived from the email.', 'erasmus-project-core' ) . '</p>';
 	switch_to_blog( absint( $state['site_id'] ) );
 	$partners = array();
@@ -1494,6 +1520,7 @@ function epc_wizard_render_accounts_step( $state ) {
 
 function epc_wizard_render_palette_step( $state ) {
 	echo '<h2>' . esc_html__( 'Step 5 — Project colours', 'erasmus-project-core' ) . '</h2>';
+	epc_wizard_back_to_languages_form();
 	echo '<p>' . esc_html__( 'The project site will become public after this step. Colours are checked for contrast before saving.', 'erasmus-project-core' ) . '</p>';
 	epc_wizard_form_start( 5 );
 	$labels = array(

@@ -1,3 +1,6 @@
+## 1.7.2 – 25/12/2026
+- Assistant : bouton « ← Back to languages » en tête des étapes 4 (comptes) et 5 (couleurs) pour revenir à l'étape 3 et corriger la sélection des langues sans recréer le site ni les contenus.
+
 ## 1.7.1 – 25/12/2026
 - Assistant, étape Langues : correction de la lecture Polylang dans l'administration réseau. Les langues du sous-site sont lues directement dans sa base (terms de taxonomie language + option polylang) au lieu d'appeler les fonctions Polylang, absentes quand le plugin n'est activé que sur le sous-site. Le message demandant une activation réseau disparaît.
 - L'attribution de la langue par défaut au projet et aux partenaires fonctionne aussi sans Polylang chargé (écriture directe de la relation de langue).
