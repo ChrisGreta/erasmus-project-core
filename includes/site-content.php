@@ -201,26 +201,128 @@ function epc_site_content_ensure_demo_news() {
 	epc_site_content_upsert_demo_post( 'demo-article', 'Democase: how networked training can open pathways to work', 'A short illustrated article presenting the approach and the people at the heart of the project.', $article, 3 );
 }
 
+function epc_site_content_parallax_banner_block() {
+	$image   = function_exists( 'epc_demo_image_url' ) ? epc_demo_image_url( 'demo-coaching-1200x800.jpg' ) : '';
+	$contact = epc_site_content_contact_page_url();
+	$eyebrow = esc_html__( 'Learning across Europe', 'erasmus-project-core' );
+	$title   = esc_html__( 'Skills and opportunities that move with you', 'erasmus-project-core' );
+	$lead    = esc_html__( 'A partnership connecting education, training, prisons and employers to open new pathways to work. Replace this photo with your own project image.', 'erasmus-project-core' );
+	$cta1    = esc_html__( 'Discover the project', 'erasmus-project-core' );
+	$cta2    = esc_html__( 'Contact us', 'erasmus-project-core' );
+	$alt     = esc_attr__( 'Demo photo 1200 by 800 pixels, replace with your own image', 'erasmus-project-core' );
+	$url     = esc_url( $image );
+	$json    = wp_json_encode( $image );
+	return '<!-- wp:cover {"url":' . $json . ',"dimRatio":60,"overlayColor":"primary","minHeight":460,"minHeightUnit":"px","align":"full","className":"epc-parallax epc-parallax--banner epc-pattern-banner epc-pattern-parallax"} -->' . "\n"
+		. '<div class="wp-block-cover alignfull epc-parallax epc-parallax--banner epc-pattern-banner epc-pattern-parallax" style="min-height:460px"><span aria-hidden="true" class="wp-block-cover__background has-primary-background-color has-background-dim-60 has-background-dim"></span><img class="wp-block-cover__image-background" alt="' . $alt . '" src="' . $url . '" data-object-fit="cover" width="1200" height="800"/><div class="wp-block-cover__inner-container">' . "\n"
+		. '<!-- wp:group {"layout":{"type":"constrained","contentSize":"760px"},"className":"epc-pattern-banner__content"} -->' . "\n"
+		. '<div class="wp-block-group epc-pattern-banner__content"><!-- wp:paragraph {"className":"epc-pattern-eyebrow"} -->' . "\n"
+		. '<p class="epc-pattern-eyebrow">' . $eyebrow . '</p>' . "\n"
+		. '<!-- /wp:paragraph -->' . "\n\n"
+		. '<!-- wp:heading {"level":2,"className":"epc-pattern-banner__title"} -->' . "\n"
+		. '<h2 class="wp-block-heading epc-pattern-banner__title">' . $title . '</h2>' . "\n"
+		. '<!-- /wp:heading -->' . "\n\n"
+		. '<!-- wp:paragraph {"className":"epc-pattern-banner__lead"} -->' . "\n"
+		. '<p class="epc-pattern-banner__lead">' . $lead . '</p>' . "\n"
+		. '<!-- /wp:paragraph -->' . "\n\n"
+		. '<!-- wp:buttons -->' . "\n"
+		. '<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-fill"} -->' . "\n"
+		. '<div class="wp-block-button is-style-fill"><a class="wp-block-button__link wp-element-button" href="#project">' . $cta1 . '</a></div>' . "\n"
+		. '<!-- /wp:button -->' . "\n\n"
+		. '<!-- wp:button {"className":"is-style-outline"} -->' . "\n"
+		. '<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="' . esc_url( $contact ) . '">' . $cta2 . '</a></div>' . "\n"
+		. '<!-- /wp:button --></div>' . "\n"
+		. '<!-- /wp:buttons --></div>' . "\n"
+		. '<!-- /wp:group --></div></div>' . "\n"
+		. '<!-- /wp:cover -->';
+}
+
+function epc_site_content_parallax_split_block() {
+	$image   = function_exists( 'epc_demo_image_url' ) ? epc_demo_image_url( 'demo-workshop-1200x800.jpg' ) : '';
+	$alt     = esc_attr__( 'Demo workshop image 1200 by 800 pixels, replace with your own photo', 'erasmus-project-core' );
+	$eyebrow = esc_html__( 'From the field', 'erasmus-project-core' );
+	$title   = esc_html__( 'Learning together, across borders', 'erasmus-project-core' );
+	$text    = esc_html__( 'Use this section to tell a concrete story: a workshop, a shared practice or a result co-built by the partners. The image moves gently while you scroll; replace it with any 1200 × 800 px photo.', 'erasmus-project-core' );
+	$cta     = esc_html__( 'See the results', 'erasmus-project-core' );
+	$url     = esc_url( $image );
+	return '<!-- wp:group {"align":"full","className":"epc-section epc-parallax-split-section epc-pattern-parallax-split","layout":{"type":"constrained","contentSize":"1240px"}} -->' . "\n"
+		. '<div class="wp-block-group alignfull epc-section epc-parallax-split-section epc-pattern-parallax-split"><!-- wp:columns {"verticalAlignment":"center","className":"epc-parallax-split"} -->' . "\n"
+		. '<div class="wp-block-columns are-vertically-aligned-center epc-parallax-split"><!-- wp:column {"width":"52%","className":"epc-parallax-media"} -->' . "\n"
+		. '<div class="wp-block-column epc-parallax-media" style="flex-basis:52%"><!-- wp:image {"sizeSlug":"large","linkDestination":"none","className":"epc-parallax-media__image"} -->' . "\n"
+		. '<figure class="wp-block-image size-large epc-parallax-media__image"><img src="' . $url . '" alt="' . $alt . '" width="1200" height="800"/></figure>' . "\n"
+		. '<!-- /wp:image --></div>' . "\n"
+		. '<!-- /wp:column -->' . "\n\n"
+		. '<!-- wp:column {"width":"48%","className":"epc-parallax-split__content"} -->' . "\n"
+		. '<div class="wp-block-column epc-parallax-split__content" style="flex-basis:48%"><!-- wp:paragraph {"className":"epc-pattern-eyebrow"} -->' . "\n"
+		. '<p class="epc-pattern-eyebrow">' . $eyebrow . '</p>' . "\n"
+		. '<!-- /wp:paragraph -->' . "\n\n"
+		. '<!-- wp:heading {"level":2} -->' . "\n"
+		. '<h2 class="wp-block-heading">' . $title . '</h2>' . "\n"
+		. '<!-- /wp:heading -->' . "\n\n"
+		. '<!-- wp:paragraph -->' . "\n"
+		. '<p>' . $text . '</p>' . "\n"
+		. '<!-- /wp:paragraph -->' . "\n\n"
+		. '<!-- wp:buttons -->' . "\n"
+		. '<div class="wp-block-buttons"><!-- wp:button {"className":"is-style-outline"} -->' . "\n"
+		. '<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="#deliverables">' . $cta . '</a></div>' . "\n"
+		. '<!-- /wp:button --></div>' . "\n"
+		. '<!-- /wp:buttons --></div>' . "\n"
+		. '<!-- /wp:column --></div>' . "\n"
+		. '<!-- /wp:columns --></div>' . "\n"
+		. '<!-- /wp:group -->';
+}
+
+function epc_site_content_home_parallax_blocks() {
+	return epc_site_content_parallax_banner_block() . "\n" . epc_site_content_parallax_split_block();
+}
+
+function epc_site_content_maybe_add_home_parallax() {
+	if ( '1.0.0' === get_option( 'epc_site_content_home_parallax' ) ) {
+		return;
+	}
+	if ( wp_doing_ajax() || wp_doing_cron() ) {
+		return;
+	}
+	$home_id = epc_site_content_page_id( 'home' );
+	if ( ! $home_id ) {
+		return;
+	}
+	$content = (string) get_post_field( 'post_content', $home_id );
+	if ( false === strpos( $content, 'epc-parallax' ) ) {
+		$banner = epc_site_content_parallax_banner_block();
+		$split  = epc_site_content_parallax_split_block();
+		$hero   = '<!-- wp:shortcode -->' . "\n" . '[epc_home_actions]' . "\n" . '<!-- /wp:shortcode -->';
+		$about  = '<!-- wp:shortcode -->' . "\n" . '[epc_home_about]' . "\n" . '<!-- /wp:shortcode -->';
+		if ( false !== strpos( $content, $hero ) ) {
+			$content = str_replace( $hero, $hero . "\n" . $banner, $content );
+		} else {
+			$content = $banner . "\n" . $content;
+		}
+		if ( false !== strpos( $content, $about ) ) {
+			$content = str_replace( $about, $about . "\n" . $split, $content );
+		} else {
+			$content .= "\n" . $split;
+		}
+		wp_update_post( array( 'ID' => $home_id, 'post_content' => $content ) );
+	}
+	update_option( 'epc_site_content_home_parallax', '1.0.0' );
+}
+add_action( 'init', 'epc_site_content_maybe_add_home_parallax', 31 );
+
 function epc_site_content_ensure( $project_id = 0, $refresh = false ) {
 	$project_id = $project_id ? absint( $project_id ) : epc_site_content_project_id();
 	if ( ! $project_id ) {
 		return false;
 	}
+	$home_content = epc_site_content_shortcode_blocks( array( 'epc_home_hero', 'epc_home_actions' ) )
+		. "\n" . epc_site_content_parallax_banner_block()
+		. "\n" . epc_site_content_shortcode_blocks( array( 'epc_home_about' ) )
+		. "\n" . epc_site_content_parallax_split_block()
+		. "\n" . epc_site_content_shortcode_blocks( array( 'epc_home_deliverables', 'epc_home_partners', 'epc_home_news', 'epc_contact_section compact="1"' ) );
 	$home = epc_site_content_upsert_page(
 		'home',
 		'Home',
 		'home',
-		epc_site_content_shortcode_blocks(
-			array(
-				'epc_home_hero',
-				'epc_home_actions',
-				'epc_home_about',
-				'epc_home_deliverables',
-				'epc_home_partners',
-				'epc_home_news',
-				'epc_contact_section compact="1"',
-			)
-		),
+		$home_content,
 		$refresh
 	);
 	$deliverables = epc_site_content_upsert_page(
