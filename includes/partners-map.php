@@ -300,6 +300,7 @@ function epc_partner_map_aliases() {
 		'fundacion eusebio sacristan' => 'Valladolid, Spain',
 		'richtungswechsel' => 'Vienna, Austria',
 		'centre d iniciatives per a la reinsercio' => 'Barcelona, Spain',
+		'cire centre d initiatives pour la reinsertion' => 'Barcelona, Spain',
 		'lazzarelle' => 'Naples, Italy',
 	);
 	return apply_filters( 'epc_partner_map_aliases', $aliases );
@@ -390,7 +391,7 @@ function epc_partner_map_country_code( $partner_id ) {
  * Seed the location field of the current partners once, when it is empty.
  */
 function epc_partner_map_maybe_seed_locations() {
-	if ( '1' === (string) get_option( 'epc_partner_map_locations_version', '' ) ) {
+	if ( '2' === (string) get_option( 'epc_partner_map_locations_version', '' ) ) {
 		return;
 	}
 	if ( wp_doing_ajax() || wp_doing_cron() ) {
@@ -416,9 +417,32 @@ function epc_partner_map_maybe_seed_locations() {
 			update_post_meta( $partner_id, '_epc_location', $guess );
 		}
 	}
-	update_option( 'epc_partner_map_locations_version', '1' );
+	update_option( 'epc_partner_map_locations_version', '2' );
 }
 add_action( 'init', 'epc_partner_map_maybe_seed_locations', 35 );
+
+/**
+ * Seed the city of a partner as soon as it is created or saved.
+ *
+ * @param int $partner_id Partner ID.
+ * @return void
+ */
+function epc_partner_map_seed_location_for_partner( $partner_id ) {
+	$partner_id = absint( $partner_id );
+	if ( ! $partner_id || 'partner' !== get_post_type( $partner_id ) || wp_is_post_revision( $partner_id ) ) {
+		return;
+	}
+	$existing = trim( (string) get_post_meta( $partner_id, 'location', true ) );
+	if ( '' !== $existing ) {
+		return;
+	}
+	$guess = epc_partner_map_guess_location( $partner_id );
+	if ( '' !== $guess ) {
+		update_post_meta( $partner_id, 'location', $guess );
+		update_post_meta( $partner_id, '_epc_location', $guess );
+	}
+}
+add_action( 'save_post_partner', 'epc_partner_map_seed_location_for_partner', 20 );
 
 /**
  * Bundled partner logo lookup by partner name or import key.
