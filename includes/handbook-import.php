@@ -508,6 +508,9 @@ function epc_handbook_import_payload( $data ) {
 		}
 	}
 
+	if ( function_exists( 'epc_site_content_ensure' ) ) {
+		epc_site_content_ensure( $project_id );
+	}
 	return $stats;
 }
 
