@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Erasmus Project Core
  * Description: Site-local project settings and content types for the Erasmus Project Universal theme.
- * Version: 1.12.0
+ * Version: 1.13.0
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Text Domain: erasmus-project-core
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'EPC_VERSION', '1.12.0' );
+define( 'EPC_VERSION', '1.13.0' );
 define( 'EPC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'EPC_PLUGIN_FILE', plugin_basename( __FILE__ ) );
 
@@ -39,7 +39,7 @@ require_once EPC_PATH . 'includes/cri-sync.php';
 
 
 /**
- * Profil par défaut du coordonnateur Greta Auvergne, reconnu par son nom
+ * Profil par dÃ©faut du coordonnateur Greta Auvergne, reconnu par son nom
  * ou par l'une de ses URLs (y compris le sous-domaine new. du CRI).
  *
  * @param string $coordinator Nom du coordonnateur.
@@ -73,7 +73,7 @@ function epc_default_greta_partner_profile( $coordinator = '', $website = '', $c
  * Indique si une fiche partenaire correspond au coordonnateur Greta Auvergne.
  *
  * @param int   $post_id Fiche partenaire.
- * @param array $profile Profil de référence.
+ * @param array $profile Profil de rÃ©fÃ©rence.
  * @return bool
  */
 function epc_partner_matches_greta_profile( $post_id, $profile = array() ) {
