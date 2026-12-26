@@ -257,7 +257,8 @@ function epc_project_footer_shortcode() {
 		</div>
 	</footer>
 	<?php
-	return ob_get_clean();
+	$html = ob_get_clean();
+	return trim( preg_replace( '/>\s+</', '><', $html ) );
 }
 add_shortcode( 'epc_project_footer', 'epc_project_footer_shortcode' );
 

@@ -100,7 +100,8 @@ function epc_newsletter_form( $atts = array() ) {
 		</form>
 	</div>
 	<?php
-	return ob_get_clean();
+	$html = ob_get_clean();
+	return trim( preg_replace( '/>\s+</', '><', $html ) );
 }
 add_shortcode( 'epc_newsletter_form', 'epc_newsletter_form' );
 
