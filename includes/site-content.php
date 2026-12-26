@@ -496,7 +496,6 @@ function epc_site_content_deliverable_card( $deliverable_id, $detailed = false )
 	if ( ! $post ) {
 		return '';
 	}
-	$wp_number = absint( get_post_meta( $post->ID, '_epc_work_package', true ) );
 	$type = (string) epc_site_content_field( $post->ID, 'deliverable_type' );
 	$summary = trim( (string) $post->post_excerpt );
 	if ( '' === $summary ) {
@@ -508,7 +507,6 @@ function epc_site_content_deliverable_card( $deliverable_id, $detailed = false )
 	?>
 	<article class="epc-filterable-card epc-deliverable-card<?php echo $detailed ? ' epc-deliverable-card--detail' : ''; ?>">
 		<div class="epc-card-meta">
-			<?php if ( $wp_number ) : ?><span class="epc-badge epc-badge--wp"><?php echo esc_html( sprintf( __( 'WP%d', 'erasmus-project-core' ), $wp_number ) ); ?></span><?php endif; ?>
 			<?php if ( $type ) : ?><span class="epc-badge"><?php echo esc_html( ucwords( str_replace( array( '_', '-' ), ' ', $type ) ) ); ?></span><?php endif; ?>
 		</div>
 		<h3><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( get_the_title( $post ) ); ?></a></h3>
@@ -521,6 +519,23 @@ function epc_site_content_deliverable_card( $deliverable_id, $detailed = false )
 	<?php
 	return ob_get_clean();
 }
+
+/**
+ * Hide the redundant leading work package code (WP1, WP2...) in deliverable titles on the public site.
+ * The work package remains available in the editor and in the deliverables overview grouping.
+ */
+function epc_site_content_clean_deliverable_title( $title, $post_id = 0 ) {
+	if ( is_admin() ) {
+		return $title;
+	}
+	$post = get_post( $post_id );
+	if ( ! $post || 'epc_deliverable' !== $post->post_type ) {
+		return $title;
+	}
+	$clean = preg_replace( '/^\s*WP\s*\d+\s*(?:[:\x{2013}\x{2014}-]\s*)?/iu', '', (string) $title );
+	return ( is_string( $clean ) && '' !== trim( $clean ) ) ? $clean : $title;
+}
+add_filter( 'the_title', 'epc_site_content_clean_deliverable_title', 10, 2 );
 
 function epc_home_deliverables_shortcode() {
 	$deliverables = get_posts(
