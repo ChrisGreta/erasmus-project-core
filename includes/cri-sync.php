@@ -327,6 +327,84 @@ function epc_cri_hub_set_field( $post_id, $name, $value ) {
 }
 
 /**
+ * Retrouve un partenaire local dont le nom ressemble à celui fourni par le CRI.
+ *
+ * Used as a fallback when the same organisation exists under another language
+ * (for instance the Catalan name imported from the handbook and the French
+ * name returned by the CRI API).
+ *
+ * @param string $title Partner title from the CRI API.
+ * @return int Local partner ID, or 0.
+ */
+function epc_cri_hub_find_similar_partner( $title ) {
+	$normalize = static function ( $value ) {
+		$value = function_exists( 'remove_accents' ) ? remove_accents( (string) $value ) : (string) $value;
+		$value = strtolower( $value );
+		$value = preg_replace( '/[^a-z0-9]+/', ' ', $value );
+		return trim( (string) $value );
+	};
+	$generic = array( 'centre', 'center', 'centro', 'fondation', 'fundacion', 'foundation', 'verein', 'association', 'associazione', 'cooperativa', 'cooperative', 'social', 'sociale', 'pour', 'per', 'para', 'des', 'les', 'the', 'and', 'und', 'del', 'della', 'delle', 'dei', 'degli' );
+	$tokens  = static function ( $text ) use ( $normalize, $generic ) {
+		$out = array();
+		foreach ( explode( ' ', $normalize( $text ) ) as $token ) {
+			if ( strlen( $token ) < 4 || in_array( $token, $generic, true ) ) {
+				continue;
+			}
+			$out[] = $token;
+		}
+		return array_values( array_unique( $out ) );
+	};
+	$source_tokens = $tokens( $title );
+	if ( count( $source_tokens ) < 2 ) {
+		return 0;
+	}
+	$ids = get_posts(
+		array(
+			'post_type'        => 'partner',
+			'post_status'      => 'any',
+			'posts_per_page'   => -1,
+			'fields'           => 'ids',
+			'suppress_filters' => true,
+		)
+	);
+	$best_id    = 0;
+	$best_score = 0.0;
+	foreach ( $ids as $id ) {
+		$id              = absint( $id );
+		$existing_tokens = $tokens( get_the_title( $id ) );
+		if ( empty( $existing_tokens ) ) {
+			continue;
+		}
+		$matched_source = 0;
+		foreach ( $source_tokens as $token ) {
+			foreach ( $existing_tokens as $candidate ) {
+				$limit = (int) floor( strlen( $token ) * 0.3 );
+				if ( $candidate === $token || ( $limit >= 1 && levenshtein( $candidate, $token ) <= $limit ) ) {
+					++$matched_source;
+					break;
+				}
+			}
+		}
+		$matched_existing = 0;
+		foreach ( $existing_tokens as $token ) {
+			foreach ( $source_tokens as $candidate ) {
+				$limit = (int) floor( strlen( $token ) * 0.3 );
+				if ( $candidate === $token || ( $limit >= 1 && levenshtein( $candidate, $token ) <= $limit ) ) {
+					++$matched_existing;
+					break;
+				}
+			}
+		}
+		$score = ( $matched_source / count( $source_tokens ) + $matched_existing / count( $existing_tokens ) ) / 2;
+		if ( $score > $best_score ) {
+			$best_score = $score;
+			$best_id    = $id;
+		}
+	}
+	return ( $best_score >= 0.75 ) ? $best_id : 0;
+}
+
+/**
  * Crée ou met à jour un partenaire local à partir de sa fiche CRI.
  *
  * @param array $partner Fiche partenaire CRI.
@@ -376,6 +454,9 @@ function epc_cri_hub_upsert_partner( $partner, $project_post ) {
 			$post_id = (int) $by_title[0];
 		}
 	}
+	if ( ! $post_id ) {
+		$post_id = epc_cri_hub_find_similar_partner( $title );
+	}
 
 	$created = false;
 	$postarr = array(
@@ -419,11 +500,17 @@ function epc_cri_hub_upsert_partner( $partner, $project_post ) {
 	if ( ! empty( $partner['pays'] ) && is_array( $partner['pays'] ) && isset( $partner['pays'][0]['name'] ) ) {
 		$country = sanitize_text_field( (string) $partner['pays'][0]['name'] );
 	}
-	epc_cri_hub_set_field( $post_id, 'country', $country );
 	$flag_code = ! empty( $partner['flag_code'] ) ? sanitize_key( (string) $partner['flag_code'] ) : '';
 	if ( '' === $flag_code && ! empty( $partner['pays'][0]['code'] ) ) {
 		$flag_code = sanitize_key( (string) $partner['pays'][0]['code'] );
 	}
+	if ( '' !== $flag_code && function_exists( 'epc_partner_map_find_country' ) ) {
+		$country_info = epc_partner_map_find_country( '', $flag_code );
+		if ( is_array( $country_info ) && ! empty( $country_info[2] ) ) {
+			$country = (string) $country_info[2];
+		}
+	}
+	epc_cri_hub_set_field( $post_id, 'country', $country );
 	epc_cri_hub_set_field( $post_id, 'flag_code', $flag_code );
 	if ( function_exists( 'epc_partner_flag_svg_sync' ) ) {
 		epc_partner_flag_svg_sync( $post_id, $flag_code );
