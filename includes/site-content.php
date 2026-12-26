@@ -308,12 +308,192 @@ function epc_site_content_maybe_add_home_parallax() {
 }
 add_action( 'init', 'epc_site_content_maybe_add_home_parallax', 31 );
 
+
+/**
+ * Editable home intro: a slider assembled only from core Cover, Group, Heading,
+ * Paragraph and Button blocks, so each slide is edited and translated in the
+ * page editor. assets/js/slider.js enhances it progressively on the front end.
+ */
+function epc_site_content_slider_slide( $args ) {
+	$args = array_merge(
+		array(
+			'class'    => 'epc-slide',
+			'image'    => '',
+			'alt'      => '',
+			'width'    => 1200,
+			'height'   => 800,
+			'eyebrow'  => '',
+			'title'    => '',
+			'level'    => 2,
+			'subtitle' => '',
+			'lead'     => '',
+			'buttons'  => array(),
+		),
+		$args
+	);
+
+	$level   = 1 === (int) $args['level'] ? 'h1' : 'h2';
+	$buttons = '';
+	foreach ( $args['buttons'] as $button ) {
+		$class    = 'accent' === $button['style'] ? 'epc-slide__cta epc-slide__cta--accent' : 'epc-slide__cta epc-slide__cta--ghost';
+		$buttons .= '<!-- wp:button {"className":"' . $class . '"} -->' . "\n"
+			. '<div class="wp-block-button ' . $class . '"><a class="wp-block-button__link wp-element-button" href="' . esc_url( $button['url'] ) . '">' . esc_html( $button['label'] ) . '</a></div>' . "\n"
+			. '<!-- /wp:button -->' . "\n\n";
+	}
+	$buttons = trim( $buttons );
+
+	$image = esc_url( $args['image'] );
+	$class = esc_attr( $args['class'] );
+
+	$html  = '<!-- wp:cover {"url":"' . $image . '","dimRatio":60,"overlayColor":"primary","minHeight":560,"minHeightUnit":"px","align":"full","className":"' . $class . '"} -->' . "\n";
+	$html .= '<div class="wp-block-cover alignfull ' . $class . '" style="min-height:560px"><span aria-hidden="true" class="wp-block-cover__background has-primary-background-color has-background-dim-60 has-background-dim"></span><img class="wp-block-cover__image-background" alt="' . esc_attr( $args['alt'] ) . '" src="' . $image . '" data-object-fit="cover" width="' . absint( $args['width'] ) . '" height="' . absint( $args['height'] ) . '"/><div class="wp-block-cover__inner-container">' . "\n";
+	$html .= '<!-- wp:group {"layout":{"type":"constrained","contentSize":"760px"},"className":"epc-slide__content"} -->' . "\n";
+	$html .= '<div class="wp-block-group epc-slide__content">' . "\n";
+	if ( '' !== $args['eyebrow'] ) {
+		$html .= '<!-- wp:paragraph {"className":"epc-slide__eyebrow"} -->' . "\n" . '<p class="epc-slide__eyebrow">' . esc_html( $args['eyebrow'] ) . '</p>' . "\n" . '<!-- /wp:paragraph -->' . "\n\n";
+	}
+	if ( '' !== $args['title'] ) {
+		$html .= '<!-- wp:heading {"level":' . (int) $args['level'] . ',"className":"epc-slide__title"} -->' . "\n" . '<' . $level . ' class="wp-block-heading epc-slide__title">' . esc_html( $args['title'] ) . '</' . $level . '>' . "\n" . '<!-- /wp:heading -->' . "\n\n";
+	}
+	if ( '' !== $args['subtitle'] ) {
+		$html .= '<!-- wp:paragraph {"className":"epc-slide__subtitle"} -->' . "\n" . '<p class="epc-slide__subtitle">' . esc_html( $args['subtitle'] ) . '</p>' . "\n" . '<!-- /wp:paragraph -->' . "\n\n";
+	}
+	if ( '' !== $args['lead'] ) {
+		$html .= '<!-- wp:paragraph {"className":"epc-slide__lead"} -->' . "\n" . '<p class="epc-slide__lead">' . esc_html( $args['lead'] ) . '</p>' . "\n" . '<!-- /wp:paragraph -->' . "\n\n";
+	}
+	if ( '' !== $buttons ) {
+		$html .= '<!-- wp:buttons {"className":"epc-slide__actions"} -->' . "\n" . '<div class="wp-block-buttons epc-slide__actions">' . $buttons . '</div>' . "\n" . '<!-- /wp:buttons -->' . "\n";
+	}
+	$html .= '</div>' . "\n" . '<!-- /wp:group --></div></div>' . "\n" . '<!-- /wp:cover -->';
+
+	return $html;
+}
+
+function epc_site_content_home_slider_block() {
+	$project_id = epc_site_content_project_id();
+	$acronym    = '';
+	$summary    = '';
+	$programme  = '';
+	$title      = '';
+	if ( $project_id ) {
+		$project   = get_post( $project_id );
+		$acronym   = trim( (string) epc_site_content_field( $project_id, 'acronym' ) );
+		$programme = trim( (string) epc_site_content_field( $project_id, 'programme' ) );
+		if ( $project ) {
+			$title = get_the_title( $project_id );
+			if ( '' === $acronym ) {
+				$acronym = $title;
+			}
+			$summary = trim( (string) $project->post_excerpt );
+			if ( '' === $summary ) {
+				$summary = wp_trim_words( wp_strip_all_tags( (string) $project->post_content ), 32 );
+			}
+		}
+	}
+	if ( '' === $acronym ) {
+		$acronym = get_bloginfo( 'name' );
+	}
+	if ( '' === $programme ) {
+		$programme = __( 'Erasmus+ cooperation partnership', 'erasmus-project-core' );
+	}
+	if ( $title === $acronym ) {
+		$title = '';
+	}
+
+	$image_1          = function_exists( 'epc_demo_image_url' ) ? epc_demo_image_url( 'demo-classroom-1200x800.jpg' ) : '';
+	$image_2          = function_exists( 'epc_demo_image_url' ) ? epc_demo_image_url( 'demo-workshop-1200x800.jpg' ) : '';
+	$image_3          = function_exists( 'epc_demo_image_url' ) ? epc_demo_image_url( 'demo-partners-1600x900.jpg' ) : '';
+	$deliverables_url = epc_site_content_page_url( 'deliverables', 'project-deliverables' );
+	$partners_url     = epc_site_content_page_url( 'partners', 'project-partners' );
+
+	$slides = array(
+		epc_site_content_slider_slide(
+			array(
+				'class'    => 'epc-slide epc-slide--identity',
+				'image'    => $image_1,
+				'alt'      => __( 'Demo photo: a vocational training classroom, replace with your own image', 'erasmus-project-core' ),
+				'eyebrow'  => $programme,
+				'title'    => $acronym,
+				'level'    => 1,
+				'subtitle' => $title,
+				'lead'     => $summary,
+				'buttons'  => array(
+					array( 'label' => __( 'Explore the deliverables', 'erasmus-project-core' ), 'url' => $deliverables_url, 'style' => 'accent' ),
+					array( 'label' => __( 'Meet the partners', 'erasmus-project-core' ), 'url' => $partners_url, 'style' => 'ghost' ),
+				),
+			)
+		),
+		epc_site_content_slider_slide(
+			array(
+				'class'   => 'epc-slide epc-slide--practice',
+				'image'   => $image_2,
+				'alt'     => __( 'Demo photo: a training workshop, replace with your own image', 'erasmus-project-core' ),
+				'eyebrow' => __( 'Learning together', 'erasmus-project-core' ),
+				'title'   => __( 'Training, exchange and shared practice', 'erasmus-project-core' ),
+				'level'   => 2,
+				'lead'    => __( 'The partners build training resources, exchange practices and open new pathways to employment for trainers, learners and organisations across Europe.', 'erasmus-project-core' ),
+				'buttons' => array(
+					array( 'label' => __( 'Discover the project', 'erasmus-project-core' ), 'url' => '#project', 'style' => 'accent' ),
+				),
+			)
+		),
+		epc_site_content_slider_slide(
+			array(
+				'class'   => 'epc-slide epc-slide--results',
+				'image'   => $image_3,
+				'width'   => 1600,
+				'height'  => 900,
+				'alt'     => __( 'Demo photo: partner organisations working together, replace with your own image', 'erasmus-project-core' ),
+				'eyebrow' => __( 'Project results', 'erasmus-project-core' ),
+				'title'   => __( 'Open resources you can use', 'erasmus-project-core' ),
+				'level'   => 2,
+				'lead'    => __( 'Explore the project deliverables: practical resources produced by the partnership for trainers, social operators and partner organisations.', 'erasmus-project-core' ),
+				'buttons' => array(
+					array( 'label' => __( 'See all deliverables', 'erasmus-project-core' ), 'url' => $deliverables_url, 'style' => 'accent' ),
+				),
+			)
+		),
+	);
+
+	return '<!-- wp:group {"align":"full","className":"epc-slider epc-pattern-slider epc-home-intro","layout":{"type":"default"}} -->' . "\n"
+		. '<div class="wp-block-group alignfull epc-slider epc-pattern-slider epc-home-intro">' . "\n"
+		. implode( "\n", $slides ) . "\n"
+		. '</div>' . "\n"
+		. '<!-- /wp:group -->';
+}
+
+function epc_site_content_maybe_add_home_slider() {
+	if ( '1.0.0' === get_option( 'epc_site_content_home_slider' ) ) {
+		return;
+	}
+	if ( wp_doing_ajax() || wp_doing_cron() ) {
+		return;
+	}
+	$home_id = epc_site_content_page_id( 'home' );
+	if ( ! $home_id ) {
+		return;
+	}
+	$content = (string) get_post_field( 'post_content', $home_id );
+	if ( false === strpos( $content, 'epc-slider' ) ) {
+		$hero = '<!-- wp:shortcode -->' . "\n" . '[epc_home_hero]' . "\n" . '<!-- /wp:shortcode -->';
+		if ( false !== strpos( $content, $hero ) ) {
+			$content = trim( str_replace( $hero, '', $content ) );
+		}
+		$slider  = epc_site_content_home_slider_block();
+		$content = '' === $content ? $slider : $slider . "\n" . $content;
+		wp_update_post( array( 'ID' => $home_id, 'post_content' => $content ) );
+	}
+	update_option( 'epc_site_content_home_slider', '1.0.0' );
+}
+add_action( 'init', 'epc_site_content_maybe_add_home_slider', 33 );
+
 function epc_site_content_ensure( $project_id = 0, $refresh = false ) {
 	$project_id = $project_id ? absint( $project_id ) : epc_site_content_project_id();
 	if ( ! $project_id ) {
 		return false;
 	}
-	$home_content = epc_site_content_shortcode_blocks( array( 'epc_home_hero', 'epc_home_actions' ) )
+	$home_content = epc_site_content_home_slider_block()
+		. "\n" . epc_site_content_shortcode_blocks( array( 'epc_home_actions' ) )
 		. "\n" . epc_site_content_parallax_banner_block()
 		. "\n" . epc_site_content_shortcode_blocks( array( 'epc_home_about' ) )
 		. "\n" . epc_site_content_parallax_split_block()
