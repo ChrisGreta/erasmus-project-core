@@ -1,1 +1,206 @@
-PD9waHAKLyoqCiAqIFByb2plY3QgY29udGVudCB0eXBlcyBhbmQgdGhlaXIgbWV0YWRhdGEuCiAqCiAqIEBwYWNrYWdlIEVyYXNtdXNQcm9qZWN0Q29yZQogKi8KCmlmICggISBkZWZpbmVkKCAnQUJTUEFUSCcgKSApIHsKCWV4aXQ7Cn0KCmZ1bmN0aW9uIGVwY19yZWdpc3Rlcl9wb3N0X3R5cGVzKCkgewoJJHR5cGVzID0gYXJyYXkoCgkJJ2VwY19wcm9qZWN0JyA9PiBhcnJheSgKCQkJJ25hbWUnICAgICAgICAgID0+IF9fKCAnUHJvamVjdHMnLCAnZXJhc211cy1wcm9qZWN0LWNvcmUnICksCgkJCSdzaW5ndWxhcl9uYW1lJyA9PiBfXyggJ1Byb2plY3QnLCAnZXJhc211cy1wcm9qZWN0LWNvcmUnICksCgkJCSdtZW51X2ljb24nICAgICA9PiAnZGFzaGljb25zLXBvcnRmb2xpbycsCgkJKSwKCQkncGFydG5lcicgPT4gYXJyYXkoCgkJCSduYW1lJyAgICAgICAgICA9PiBfXyggJ1BhcnRuZXJzJywgJ2VyYXNtdXMtcHJvamVjdC1jb3JlJyApLAoJCQknc2luZ3VsYXJfbmFtZScgPT4gX18oICdQYXJ0bmVyJywgJ2VyYXNtdXMtcHJvamVjdC1jb3JlJyApLAoJCQknbWVudV9pY29uJyAgICAgPT4gJ2Rhc2hpY29ucy1ncm91cHMnLAoJCSksCgkJJ2VwY19kZWxpdmVyYWJsZScgPT4gYXJyYXkoCgkJCSduYW1lJyAgICAgICAgICA9PiBfXyggJ0RlbGl2ZXJhYmxlcycsICdlcmFzbXVzLXByb2plY3QtY29yZScgKSwKCQkJJ3Npbmd1bGFyX25hbWUnID0+IF9fKCAnRGVsaXZlcmFibGUnLCAnZXJhc211cy1wcm9qZWN0LWNvcmUnICksCgkJCSdtZW51X2ljb24nICAgICA9PiAnZGFzaGljb25zLW1lZGlhLWRvY3VtZW50JywKCQkpLAoJKTsKCgkkc2x1Z3MgPSBhcnJheSgKCQknZXBjX3Byb2plY3QnICAgICA9PiAncHJvamVjdHMnLAoJCSdwYXJ0bmVyJyAgICAgICAgID0+ICdwYXJ0bmVycycsCgkJJ2VwY19kZWxpdmVyYWJsZScgPT4gJ2RlbGl2ZXJhYmxlcycsCgkpOwoJZm9yZWFjaCAoICR0eXBlcyBhcyAkcG9zdF90eXBlID0+ICRsYWJlbHMgKSB7CgkJJGFyZ3MgPSBhcnJheSgKCQkJJ2xhYmVscycgICAgICAgPT4gYXJyYXkoCgkJCQknbmFtZScgICAgICAgICAgPT4gJGxhYmVsc1snbmFtZSddLAoJCQkJJ3Npbmd1bGFyX25hbWUnID0+ICRsYWJlbHNbJ3Npbmd1bGFyX25hbWUnXSwKCQkJCSdhZGRfbmV3X2l0ZW0nICA9PiBzcHJpbnRmKAoJCQkJCS8qIHRyYW5zbGF0b3JzOiAlczogY29udGVudCB0eXBlIHNpbmd1bGFyIGxhYmVsLiAqLwoJCQkJCV9fKCAnQWRkIG5ldyAlcycsICdlcmFzbXVzLXByb2plY3QtY29yZScgKSwKCQkJCQkkbGFiZWxzWydzaW5ndWxhcl9uYW1lJ10KCQkJCSksCgkJCQknZWRpdF9pdGVtJyAgICAgPT4gc3ByaW50ZigKCQkJCQkvKiB0cmFuc2xhdG9yczogJXM6IGNvbnRlbnQgdHlwZSBzaW5ndWxhciBsYWJlbC4gKi8KCQkJCQlfXyggJ0VkaXQgJXMnLCAnZXJhc211cy1wcm9qZWN0LWNvcmUnICksCgkJCQkJJGxhYmVsc1snc2luZ3VsYXJfbmFtZSddCgkJCQkpLAoJCQkpLAoJCQkncHVibGljJyAgICAgICA9PiB0cnVlLAoJCQknc2hvd19pbl9yZXN0JyA9PiB0cnVlLAoJCQknaGFzX2FyY2hpdmUnICA9PiB0cnVlLAoJCQknbWVudV9pY29uJyAgICA9PiAkbGFiZWxzWydtZW51X2ljb24nXSwKCQkJJ3N1cHBvcnRzJyAgICAgPT4gYXJyYXkoICd0aXRsZScsICdlZGl0b3InLCAnZXhjZXJwdCcsICd0aHVtYm5haWwnLCAncmV2aXNpb25zJyApLAoJCQkncmV3cml0ZScgICAgICA9PiBhcnJheSggJ3NsdWcnID0+ICRzbHVnc1sgJHBvc3RfdHlwZSBdICksCgkJKTsKCQlpZiAoICdwYXJ0bmVyJyA9PT0gJHBvc3RfdHlwZSApIHsKCQkJLy8gUGFydG5lciBpbmZvcm1hdGlvbiBpcyBkaXNwbGF5ZWQgb24gdGhlIHNpbmdsZSBnbG9iYWwgcGFydG5lcnMgcGFnZSwgd2l0aG91dCBpbmRpdmlkdWFsIHN1YnBhZ2VzLgoJCQkkYXJnc1sncHVibGljbHlfcXVlcnlhYmxlJ10gPSBmYWxzZTsKCQkJJGFyZ3NbJ2hhc19hcmNoaXZlJ10gICAgICAgID0gZmFsc2U7CgkJCSRhcmdzWydyZXdyaXRlJ10gICAgICAgICAgICA9IGZhbHNlOwoJCQkkYXJnc1sncXVlcnlfdmFyJ10gICAgICAgICAgPSBmYWxzZTsKCQl9CgkJcmVnaXN0ZXJfcG9zdF90eXBlKCAkcG9zdF90eXBlLCAkYXJncyApOwoJfQp9CmFkZF9hY3Rpb24oICdpbml0JywgJ2VwY19yZWdpc3Rlcl9wb3N0X3R5cGVzJyApOwoKZnVuY3Rpb24gZXBjX3BvbHlsYW5nX3JlZ2lzdGVyX2NvbnRlbnRfdHlwZXMoICRwb3N0X3R5cGVzLCAkaXNfc2V0dGluZ3MgKSB7CgkkY29udGVudF90eXBlcyA9IGFycmF5KCAnZXBjX3Byb2plY3QnLCAncGFydG5lcicsICdlcGNfZGVsaXZlcmFibGUnICk7Cglmb3JlYWNoICggJGNvbnRlbnRfdHlwZXMgYXMgJHBvc3RfdHlwZSApIHsKCQlpZiAoICRpc19zZXR0aW5ncyApIHsKCQkJdW5zZXQoICRwb3N0X3R5cGVzWyAkcG9zdF90eXBlIF0gKTsKCQl9IGVsc2UgewoJCQkkcG9zdF90eXBlc1sgJHBvc3RfdHlwZSBdID0gJHBvc3RfdHlwZTsKCQl9Cgl9CglyZXR1cm4gJHBvc3RfdHlwZXM7Cn0KYWRkX2ZpbHRlciggJ3BsbF9nZXRfcG9zdF90eXBlcycsICdlcGNfcG9seWxhbmdfcmVnaXN0ZXJfY29udGVudF90eXBlcycsIDEwLCAyICk7CgpmdW5jdGlvbiBlcGNfY29udGVudF9maWVsZHMoKSB7CglyZXR1cm4gYXJyYXkoCgkJJ2VwY19wcm9qZWN0JyAgICAgPT4gYXJyYXkoCgkJCSdhY3JvbnltJyAgICAgICAgICA9PiBhcnJheSggJ2xhYmVsJyA9PiBfXyggJ0Fjcm9ueW0nLCAnZXJhc211cy1wcm9qZWN0LWNvcmUnICksICd0eXBlJyA9PiAndGV4dCcgKSwKCQkJJ2FncmVlbWVudF9udW1iZXInID0+IGFycmF5KCAnbGFiZWwnID0+IF9fKCAnRXJhc211cysgYWdyZWVtZW50IG51bWJlcicsICdlcmFzbXVzLXByb2plY3QtY29yZScgKSwgJ3R5cGUnID0+ICd0ZXh0JyApLAoJCQkncHJvZ3JhbW1lJyAgICAgICAgPT4gYXJyYXkoICdsYWJlbCcgPT4gX18oICdQcm9ncmFtbWUnLCAnZXJhc211cy1wcm9qZWN0LWNvcmUnICksICd0eXBlJyA9PiAndGV4dCcgKSwKCQkJJ3N0YXJ0X2RhdGUnICAgICAgID0+IGFycmF5KCAnbGFiZWwnID0+IF9fKCAnU3RhcnQgZGF0ZScsICdlcmFzbXVzLXByb2plY3QtY29yZScgKSwgJ3R5cGUnID0+ICdkYXRlJyApLAoJCQknZW5kX2RhdGUnICAgICAgICAgPT4gYXJyYXkoICdsYWJlbCcgPT4gX18oICdFbmQgZGF0ZScsICdlcmFzbXVzLXByb2plY3QtY29yZScgKSwgJ3R5cGUnID0+ICdkYXRlJyApLAoJCQknY29vcmRpbmF0b3InICAgICAgPT4gYXJyYXkoICdsYWJlbCcgPT4gX18oICdDb29yZGluYXRvcicsICdlcmFzbXVzLXByb2plY3QtY29yZScgKSwgJ3R5cGUnID0+ICd0ZXh0JyApLAoJCQknZnVuZGluZycgICAgICAgICAgPT4gYXJyYXkoICdsYWJlbCcgPT4gX18oICdGdW5kaW5nJywgJ2VyYXNtdXMtcHJvamVjdC1jb3JlJyApLCAndHlwZScgPT4gJ3RleHRhcmVhJyApLAoJCQknd2Vic2l0ZScgICAgICAgICAgPT4gYXJyYXkoICdsYWJlbCcgPT4gX18oICdQcm9qZWN0IHdlYnNpdGUnLCAnZXJhc211cy1wcm9qZWN0LWNvcmUnICksICd0eXBlJyA9PiAndXJsJyApLAoJCSksCgkJJ3BhcnRuZXInICAgICAgICAgPT4gYXJyYXkoCgkJCSdjb3VudHJ5JyAgICAgICA9PiBhcnJheSggJ2xhYmVsJyA9PiBfXyggJ0NvdW50cnknLCAnZXJhc211cy1wcm9qZWN0LWNvcmUnICksICd0eXBlJyA9PiAndGV4dCcgKSwKCQkJJ2ZsYWdfY29kZScgICAgID0+IGFycmF5KCAnbGFiZWwnID0+IF9fKCAnQ291bnRyeSBmbGFnIChJU08gY29kZSknLCAnZXJhc211cy1wcm9qZWN0LWNvcmUnICksICd0eXBlJyA9PiAndGV4dCcgKSwKCQkJJ2NvbnRhY3QtbmFtZScgID0+IGFycmF5KCAnbGFiZWwnID0+IF9fKCAnQ29udGFjdCBuYW1lJywgJ2VyYXNtdXMtcHJvamVjdC1jb3JlJyApLCAndHlwZScgPT4gJ3RleHQnICksCgkJCSdmdW5jdGlvbicgICAgICA9PiBhcnJheSggJ2xhYmVsJyA9PiBfXyggJ0Z1bmN0aW9uJywgJ2VyYXNtdXMtcHJvamVjdC1jb3JlJyApLCAndHlwZScgPT4gJ3RleHQnICksCgkJCSdjb250YWN0X21haWwnICA9PiBhcnJheSggJ2xhYmVsJyA9PiBfXyggJ0NvbnRhY3QgZW1haWwnLCAnZXJhc211cy1wcm9qZWN0LWNvcmUnICksICd0eXBlJyA9PiAnZW1haWwnICksCgkJCSd3ZWJzaXRlJyAgICAgICA9PiBhcnJheSggJ2xhYmVsJyA9PiBfXyggJ1dlYnNpdGUnLCAnZXJhc211cy1wcm9qZWN0LWNvcmUnICksICd0eXBlJyA9PiAndXJsJyApLAoJCQknZmFjZWJvb2tfcGFnZScgPT4gYXJyYXkoICdsYWJlbCcgPT4gX18oICdGYWNlYm9vayBwYWdlJywgJ2VyYXNtdXMtcHJvamVjdC1jb3JlJyApLCAndHlwZScgPT4gJ3VybCcgKSwKCQkpLAoJCSdlcGNfZGVsaXZlcmFibGUnID0+IGFycmF5KAoJCQknZGVsaXZlcmFibGVfdHlwZScgPT4gYXJyYXkoICdsYWJlbCcgPT4gX18oICdEZWxpdmVyYWJsZSB0eXBlJywgJ2VyYXNtdXMtcHJvamVjdC1jb3JlJyApLCAndHlwZScgPT4gJ3RleHQnICksCgkJCSdzdGFydF9kYXRlJyAgICAgICA9PiBhcnJheSggJ2xhYmVsJyA9PiBfXyggJ1N0YXJ0IGRhdGUnLCAnZXJhc211cy1wcm9qZWN0LWNvcmUnICksICd0eXBlJyA9PiAnZGF0ZScgKSwKCQkJJ2VuZF9kYXRlJyAgICAgICAgID0+IGFycmF5KCAnbGFiZWwnID0+IF9fKCAnRW5kIGRhdGUnLCAnZXJhc211cy1wcm9qZWN0LWNvcmUnICksICd0eXBlJyA9PiAnZGF0ZScgKSwKCQkJJ2ZpbGVfaWQnICAgICAgICAgID0+IGFycmF5KCAnbGFiZWwnID0+IF9fKCAnRmlsZSBhdHRhY2htZW50IElEJywgJ2VyYXNtdXMtcHJvamVjdC1jb3JlJyApLCAndHlwZScgPT4gJ251bWJlcicgKSwKCQkJJ2V4dGVybmFsX3VybCcgICAgID0+IGFycmF5KCAnbGFiZWwnID0+IF9fKCAnRXh0ZXJuYWwgVVJMJywgJ2VyYXNtdXMtcHJvamVjdC1jb3JlJyApLCAndHlwZScgPT4gJ3VybCcgKSwKCQkJJ3Byb2plY3RfaWQnICAgICAgID0+IGFycmF5KCAnbGFiZWwnID0+IF9fKCAnQXNzb2NpYXRlZCBwcm9qZWN0IElEJywgJ2VyYXNtdXMtcHJvamVjdC1jb3JlJyApLCAndHlwZScgPT4gJ251bWJlcicgKSwKCQkJJ3BhZ2VfaWQnICAgICAgICAgID0+IGFycmF5KCAnbGFiZWwnID0+IF9fKCAnRXhpc3RpbmcgZGV0YWlsIHBhZ2UgSUQgKG9wdGlvbmFsKScsICdlcmFzbXVzLXByb2plY3QtY29yZScgKSwgJ3R5cGUnID0+ICdudW1iZXInICksCgkJKSwKCSk7Cn0KCmZ1bmN0aW9uIGVwY19yZWdpc3Rlcl9uYXRpdmVfbWV0YV9ib3hlcygpIHsKCWlmICggZnVuY3Rpb25fZXhpc3RzKCAnYWNmX2FkZF9sb2NhbF9maWVsZF9ncm91cCcgKSApIHsKCQlyZXR1cm47Cgl9CgoJZm9yZWFjaCAoIGFycmF5X2tleXMoIGVwY19jb250ZW50X2ZpZWxkcygpICkgYXMgJHBvc3RfdHlwZSApIHsKCQlhZGRfbWV0YV9ib3goCgkJCSdlcGMtY29udGVudC1kZXRhaWxzJywKCQkJX18oICdQcm9qZWN0IGRldGFpbHMnLCAnZXJhc211cy1wcm9qZWN0LWNvcmUnICksCgkJCSdlcGNfcmVuZGVyX25hdGl2ZV9tZXRhX2JveCcsCgkJCSRwb3N0X3R5cGUsCgkJCSdub3JtYWwnLAoJCQknZGVmYXVsdCcKCQkpOwoJfQp9CmFkZF9hY3Rpb24oICdhZGRfbWV0YV9ib3hlcycsICdlcGNfcmVnaXN0ZXJfbmF0aXZlX21ldGFfYm94ZXMnICk7CgpmdW5jdGlvbiBlcGNfcmVuZGVyX25hdGl2ZV9tZXRhX2JveCggJHBvc3QgKSB7CgkkZmllbGRzID0gZXBjX2NvbnRlbnRfZmllbGRzKCk7CglpZiAoIGVtcHR5KCAkZmllbGRzWyAkcG9zdC0+cG9zdF90eXBlIF0gKSApIHsKCQlyZXR1cm47Cgl9CgoJd3Bfbm9uY2VfZmllbGQoICdlcGNfc2F2ZV9jb250ZW50X2RldGFpbHMnLCAnZXBjX2NvbnRlbnRfZGV0YWlsc19ub25jZScgKTsKCWZvcmVhY2ggKCAkZmllbGRzWyAkcG9zdC0+cG9zdF90eXBlIF0gYXMgJGtleSA9PiAkZmllbGQgKSB7CgkJaWYgKCAnZXBjX2RlbGl2ZXJhYmxlJyA9PT0gJHBvc3QtPnBvc3RfdHlwZSAmJiBpbl9hcnJheSggJGtleSwgYXJyYXkoICdzdGFydF9kYXRlJywgJ2VuZF9kYXRlJyApLCB0cnVlICkgKSB7CgkJCWNvbnRpbnVlOyAvLyBSZW5kZXJlZCBieSB0aGUgZGVkaWNhdGVkIHNjaGVkdWxlIG1ldGEgYm94LCB3aGljaCBhbHNvIG9mZmVycyBwcm9wYWdhdGlvbiB0byBjYXJkcy4KCQl9CgkJJHZhbHVlID0gZ2V0X3Bvc3RfbWV0YSggJHBvc3QtPklELCAnX2VwY18nIC4gJGtleSwgdHJ1ZSApOwoJCWVjaG8gJzxwPjxsYWJlbCBmb3I9ImVwYy0nIC4gZXNjX2F0dHIoICRrZXkgKSAuICciPicgLiBlc2NfaHRtbCggJGZpZWxkWydsYWJlbCddICkgLiAnPC9sYWJlbD48YnI+JzsKCQlpZiAoICd0ZXh0YXJlYScgPT09ICRmaWVsZFsndHlwZSddICkgewoJCQllY2hvICc8dGV4dGFyZWEgY2xhc3M9IndpZGVmYXQiIHJvd3M9IjMiIGlkPSJlcGMtJyAuIGVzY19hdHRyKCAka2V5ICkgLiAnIiBuYW1lPSJlcGNfZmllbGRzWycgLiBlc2NfYXR0ciggJGtleSApIC4gJ10iPicgLiBlc2NfdGV4dGFyZWEoICR2YWx1ZSApIC4gJzwvdGV4dGFyZWE+JzsKCQl9IGVsc2VpZiAoICdmbGFnX2NvZGUnID09PSAka2V5ICkgewoJCQllY2hvICc8c2VsZWN0IGNsYXNzPSJ3aWRlZmF0IiBpZD0iZXBjLScgLiBlc2NfYXR0ciggJGtleSApIC4gJyIgbmFtZT0iZXBjX2ZpZWxkc1snIC4gZXNjX2F0dHIoICRrZXkgKSAuICddIj48b3B0aW9uIHZhbHVlPSIiPicgLiBlc2NfaHRtbF9fKCAnTm8gZmxhZycsICdlcmFzbXVzLXByb2plY3QtY29yZScgKSAuICc8L29wdGlvbj4nOwoJCQlmb3JlYWNoICggZXBjX3BhcnRuZXJfZmxhZ19jaG9pY2VzKCkgYXMgJGNvZGUgPT4gJGNvdW50cnkgKSB7CgkJCQllY2hvICc8b3B0aW9uIHZhbHVlPSInIC4gZXNjX2F0dHIoICRjb2RlICkgLiAnIicgLiBzZWxlY3RlZCggJHZhbHVlLCAkY29kZSwgZmFsc2UgKSAuICc+JyAuIGVzY19odG1sKCAkY291bnRyeSApIC4gJzwvb3B0aW9uPic7CgkJCX0KCQkJZWNobyAnPC9zZWxlY3Q+JzsKCQl9IGVsc2UgewoJCQllY2hvICc8aW5wdXQgY2xhc3M9IndpZGVmYXQiIHR5cGU9IicgLiBlc2NfYXR0ciggJGZpZWxkWyd0eXBlJ10gKSAuICciIGlkPSJlcGMtJyAuIGVzY19hdHRyKCAka2V5ICkgLiAnIiBuYW1lPSJlcGNfZmllbGRzWycgLiBlc2NfYXR0ciggJGtleSApIC4gJ10iIHZhbHVlPSInIC4gZXNjX2F0dHIoICR2YWx1ZSApIC4gJyI+JzsKCQl9CgkJZWNobyAnPC9wPic7Cgl9Cn0KCmZ1bmN0aW9uIGVwY19zYXZlX2NvbnRlbnRfZGV0YWlscyggJHBvc3RfaWQgKSB7CglpZiAoICEgaXNzZXQoICRfUE9TVFsnZXBjX2NvbnRlbnRfZGV0YWlsc19ub25jZSddICkgfHwgISB3cF92ZXJpZnlfbm9uY2UoIHNhbml0aXplX3RleHRfZmllbGQoIHdwX3Vuc2xhc2goICRfUE9TVFsnZXBjX2NvbnRlbnRfZGV0YWlsc19ub25jZSddICkgKSwgJ2VwY19zYXZlX2NvbnRlbnRfZGV0YWlscycgKSApIHsKCQlyZXR1cm47Cgl9CglpZiAoICggZGVmaW5lZCggJ0RPSU5HX0FVVE9TQVZFJyApICYmIERPSU5HX0FVVE9TQVZFICkgfHwgd3BfaXNfcG9zdF9yZXZpc2lvbiggJHBvc3RfaWQgKSApIHsKCQlyZXR1cm47Cgl9CgkkcG9zdF90eXBlID0gZ2V0X3Bvc3RfdHlwZSggJHBvc3RfaWQgKTsKCSRhbGxfZmllbGRzID0gZXBjX2NvbnRlbnRfZmllbGRzKCk7CglpZiAoICEgaXNzZXQoICRhbGxfZmllbGRzWyAkcG9zdF90eXBlIF0gKSB8fCAhIGN1cnJlbnRfdXNlcl9jYW4oICdlZGl0X3Bvc3QnLCAkcG9zdF9pZCApIHx8ICEgaXNzZXQoICRfUE9TVFsnZXBjX2ZpZWxkcyddICkgfHwgISBpc19hcnJheSggJF9QT1NUWydlcGNfZmllbGRzJ10gKSApIHsKCQlyZXR1cm47Cgl9CgoJJHN1Ym1pdHRlZCA9IHdwX3Vuc2xhc2goICRfUE9TVFsnZXBjX2ZpZWxkcyddICk7Cglmb3JlYWNoICggJGFsbF9maWVsZHNbICRwb3N0X3R5cGUgXSBhcyAka2V5ID0+ICRmaWVsZCApIHsKCQlpZiAoICEgYXJyYXlfa2V5X2V4aXN0cyggJGtleSwgJHN1Ym1pdHRlZCApIHx8ICEgaXNfc2NhbGFyKCAkc3VibWl0dGVkWyAka2V5IF0gKSApIHsKCQkJY29udGludWU7CgkJfQoJCSR2YWx1ZSA9IChzdHJpbmcpICRzdWJtaXR0ZWRbICRrZXkgXTsKCQlpZiAoICd0ZXh0YXJlYScgPT09ICRmaWVsZFsndHlwZSddICkgewoJCQkkdmFsdWUgPSBzYW5pdGl6ZV90ZXh0YXJlYV9maWVsZCggJHZhbHVlICk7CgkJfSBlbHNlaWYgKCAndXJsJyA9PT0gJGZpZWxkWyd0eXBlJ10gKSB7CgkJCSR2YWx1ZSA9IGVzY191cmxfcmF3KCAkdmFsdWUsIGFycmF5KCAnaHR0cCcsICdodHRwcycgKSApOwoJCX0gZWxzZWlmICggJ2VtYWlsJyA9PT0gJGZpZWxkWyd0eXBlJ10gKSB7CgkJCSR2YWx1ZSA9IHNhbml0aXplX2VtYWlsKCAkdmFsdWUgKTsKCQl9IGVsc2VpZiAoICdudW1iZXInID09PSAkZmllbGRbJ3R5cGUnXSApIHsKCQkJJHZhbHVlID0gYWJzaW50KCAkdmFsdWUgKTsKCQkJaWYgKCAncHJvamVjdF9pZCcgPT09ICRrZXkgJiYgJ2VwY19wcm9qZWN0JyAhPT0gZ2V0X3Bvc3RfdHlwZSggJHZhbHVlICkgKSB7CgkJCQkkdmFsdWUgPSAwOwoJCQl9CgkJCWlmICggJ3BhZ2VfaWQnID09PSAka2V5ICYmICdwYWdlJyAhPT0gZ2V0X3Bvc3RfdHlwZSggJHZhbHVlICkgKSB7CgkJCQkkdmFsdWUgPSAwOwoJCQl9CgkJfSBlbHNlaWYgKCAnZGF0ZScgPT09ICRmaWVsZFsndHlwZSddICkgewoJCQkkdmFsdWUgPSBlcGNfaXNfdmFsaWRfZGF0ZSggJHZhbHVlICkgPyAkdmFsdWUgOiAnJzsKCQl9IGVsc2VpZiAoICdmbGFnX2NvZGUnID09PSAka2V5ICkgewoJCQkkdmFsdWUgPSBlcGNfdmFsaWRfcGFydG5lcl9mbGFnX2NvZGUoICR2YWx1ZSApOwoJCX0gZWxzZSB7CgkJCSR2YWx1ZSA9IHNhbml0aXplX3RleHRfZmllbGQoICR2YWx1ZSApOwoJCX0KCQl1cGRhdGVfcG9zdF9tZXRhKCAkcG9zdF9pZCwgJ19lcGNfJyAuICRrZXksICR2YWx1ZSApOwoJfQp9CmFkZF9hY3Rpb24oICdzYXZlX3Bvc3QnLCAnZXBjX3NhdmVfY29udGVudF9kZXRhaWxzJyApOwo=
+<?php
+/**
+ * Project content types and their metadata.
+ *
+ * @package ErasmusProjectCore
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+function epc_register_post_types() {
+	$types = array(
+		'epc_project' => array(
+			'name'          => __( 'Projects', 'erasmus-project-core' ),
+			'singular_name' => __( 'Project', 'erasmus-project-core' ),
+			'menu_icon'     => 'dashicons-portfolio',
+		),
+		'partner' => array(
+			'name'          => __( 'Partners', 'erasmus-project-core' ),
+			'singular_name' => __( 'Partner', 'erasmus-project-core' ),
+			'menu_icon'     => 'dashicons-groups',
+		),
+		'epc_deliverable' => array(
+			'name'          => __( 'Deliverables', 'erasmus-project-core' ),
+			'singular_name' => __( 'Deliverable', 'erasmus-project-core' ),
+			'menu_icon'     => 'dashicons-media-document',
+		),
+	);
+
+	$slugs = array(
+		'epc_project'     => 'projects',
+		'partner'         => 'partners',
+		'epc_deliverable' => 'deliverables',
+	);
+	foreach ( $types as $post_type => $labels ) {
+		$args = array(
+			'labels'       => array(
+				'name'          => $labels['name'],
+				'singular_name' => $labels['singular_name'],
+				'add_new_item'  => sprintf(
+					/* translators: %s: content type singular label. */
+					__( 'Add new %s', 'erasmus-project-core' ),
+					$labels['singular_name']
+				),
+				'edit_item'     => sprintf(
+					/* translators: %s: content type singular label. */
+					__( 'Edit %s', 'erasmus-project-core' ),
+					$labels['singular_name']
+				),
+			),
+			'public'       => true,
+			'show_in_rest' => true,
+			'has_archive'  => true,
+			'menu_icon'    => $labels['menu_icon'],
+			'supports'     => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions' ),
+			'rewrite'      => array( 'slug' => $slugs[ $post_type ] ),
+		);
+		if ( 'partner' === $post_type ) {
+			// Partner information is displayed on the single global partners page, without individual subpages.
+			$args['publicly_queryable'] = false;
+			$args['has_archive']        = false;
+			$args['rewrite']            = false;
+			$args['query_var']          = false;
+		}
+		register_post_type( $post_type, $args );
+	}
+}
+add_action( 'init', 'epc_register_post_types' );
+
+function epc_polylang_register_content_types( $post_types, $is_settings ) {
+	$content_types = array( 'epc_project', 'partner', 'epc_deliverable' );
+	foreach ( $content_types as $post_type ) {
+		if ( $is_settings ) {
+			unset( $post_types[ $post_type ] );
+		} else {
+			$post_types[ $post_type ] = $post_type;
+		}
+	}
+	return $post_types;
+}
+add_filter( 'pll_get_post_types', 'epc_polylang_register_content_types', 10, 2 );
+
+function epc_content_fields() {
+	return array(
+		'epc_project'     => array(
+			'acronym'          => array( 'label' => __( 'Acronym', 'erasmus-project-core' ), 'type' => 'text' ),
+			'agreement_number' => array( 'label' => __( 'Erasmus+ agreement number', 'erasmus-project-core' ), 'type' => 'text' ),
+			'programme'        => array( 'label' => __( 'Programme', 'erasmus-project-core' ), 'type' => 'text' ),
+			'start_date'       => array( 'label' => __( 'Start date', 'erasmus-project-core' ), 'type' => 'date' ),
+			'end_date'         => array( 'label' => __( 'End date', 'erasmus-project-core' ), 'type' => 'date' ),
+			'coordinator'      => array( 'label' => __( 'Coordinator', 'erasmus-project-core' ), 'type' => 'text' ),
+			'funding'          => array( 'label' => __( 'Funding', 'erasmus-project-core' ), 'type' => 'textarea' ),
+			'website'          => array( 'label' => __( 'Project website', 'erasmus-project-core' ), 'type' => 'url' ),
+		),
+		'partner'         => array(
+			'country'       => array( 'label' => __( 'Country', 'erasmus-project-core' ), 'type' => 'text' ),
+			'flag_code'     => array( 'label' => __( 'Country flag (ISO code)', 'erasmus-project-core' ), 'type' => 'text' ),
+			'contact-name'  => array( 'label' => __( 'Contact name', 'erasmus-project-core' ), 'type' => 'text' ),
+			'function'      => array( 'label' => __( 'Function', 'erasmus-project-core' ), 'type' => 'text' ),
+			'contact_mail'  => array( 'label' => __( 'Contact email', 'erasmus-project-core' ), 'type' => 'email' ),
+			'website'       => array( 'label' => __( 'Website', 'erasmus-project-core' ), 'type' => 'url' ),
+			'facebook_page' => array( 'label' => __( 'Facebook page', 'erasmus-project-core' ), 'type' => 'url' ),
+		),
+		'epc_deliverable' => array(
+			'deliverable_type' => array( 'label' => __( 'Deliverable type', 'erasmus-project-core' ), 'type' => 'text' ),
+			'start_date'       => array( 'label' => __( 'Start date', 'erasmus-project-core' ), 'type' => 'date' ),
+			'end_date'         => array( 'label' => __( 'End date', 'erasmus-project-core' ), 'type' => 'date' ),
+			'file_id'          => array( 'label' => __( 'File attachment ID', 'erasmus-project-core' ), 'type' => 'number' ),
+			'external_url'     => array( 'label' => __( 'External URL', 'erasmus-project-core' ), 'type' => 'url' ),
+			'project_id'       => array( 'label' => __( 'Associated project ID', 'erasmus-project-core' ), 'type' => 'number' ),
+			'page_id'          => array( 'label' => __( 'Existing detail page ID (optional)', 'erasmus-project-core' ), 'type' => 'number' ),
+		),
+	);
+}
+
+function epc_register_native_meta_boxes() {
+	if ( function_exists( 'acf_add_local_field_group' ) ) {
+		return;
+	}
+
+	foreach ( array_keys( epc_content_fields() ) as $post_type ) {
+		add_meta_box(
+			'epc-content-details',
+			__( 'Project details', 'erasmus-project-core' ),
+			'epc_render_native_meta_box',
+			$post_type,
+			'normal',
+			'default'
+		);
+	}
+}
+add_action( 'add_meta_boxes', 'epc_register_native_meta_boxes' );
+
+function epc_render_native_meta_box( $post ) {
+	$fields = epc_content_fields();
+	if ( empty( $fields[ $post->post_type ] ) ) {
+		return;
+	}
+
+	wp_nonce_field( 'epc_save_content_details', 'epc_content_details_nonce' );
+	foreach ( $fields[ $post->post_type ] as $key => $field ) {
+		if ( 'epc_deliverable' === $post->post_type && in_array( $key, array( 'start_date', 'end_date' ), true ) ) {
+			continue; // Rendered by the dedicated schedule meta box, which also offers propagation to cards.
+		}
+		$value = get_post_meta( $post->ID, '_epc_' . $key, true );
+		echo '<p><label for="epc-' . esc_attr( $key ) . '">' . esc_html( $field['label'] ) . '</label><br>';
+		if ( 'textarea' === $field['type'] ) {
+			echo '<textarea class="widefat" rows="3" id="epc-' . esc_attr( $key ) . '" name="epc_fields[' . esc_attr( $key ) . ']">' . esc_textarea( $value ) . '</textarea>';
+		} elseif ( 'flag_code' === $key ) {
+			echo '<select class="widefat" id="epc-' . esc_attr( $key ) . '" name="epc_fields[' . esc_attr( $key ) . ']"><option value="">' . esc_html__( 'No flag', 'erasmus-project-core' ) . '</option>';
+			foreach ( epc_partner_flag_choices() as $code => $country ) {
+				echo '<option value="' . esc_attr( $code ) . '"' . selected( $value, $code, false ) . '>' . esc_html( $country ) . '</option>';
+			}
+			echo '</select>';
+		} else {
+			echo '<input class="widefat" type="' . esc_attr( $field['type'] ) . '" id="epc-' . esc_attr( $key ) . '" name="epc_fields[' . esc_attr( $key ) . ']" value="' . esc_attr( $value ) . '">';
+		}
+		echo '</p>';
+	}
+}
+
+function epc_save_content_details( $post_id ) {
+	if ( ! isset( $_POST['epc_content_details_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['epc_content_details_nonce'] ) ), 'epc_save_content_details' ) ) {
+		return;
+	}
+	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || wp_is_post_revision( $post_id ) ) {
+		return;
+	}
+	$post_type = get_post_type( $post_id );
+	$all_fields = epc_content_fields();
+	if ( ! isset( $all_fields[ $post_type ] ) || ! current_user_can( 'edit_post', $post_id ) || ! isset( $_POST['epc_fields'] ) || ! is_array( $_POST['epc_fields'] ) ) {
+		return;
+	}
+
+	$submitted = wp_unslash( $_POST['epc_fields'] );
+	foreach ( $all_fields[ $post_type ] as $key => $field ) {
+		if ( ! array_key_exists( $key, $submitted ) || ! is_scalar( $submitted[ $key ] ) ) {
+			continue;
+		}
+		$value = (string) $submitted[ $key ];
+		if ( 'textarea' === $field['type'] ) {
+			$value = sanitize_textarea_field( $value );
+		} elseif ( 'url' === $field['type'] ) {
+			$value = esc_url_raw( $value, array( 'http', 'https' ) );
+		} elseif ( 'email' === $field['type'] ) {
+			$value = sanitize_email( $value );
+		} elseif ( 'number' === $field['type'] ) {
+			$value = absint( $value );
+			if ( 'project_id' === $key && 'epc_project' !== get_post_type( $value ) ) {
+				$value = 0;
+			}
+			if ( 'page_id' === $key && 'page' !== get_post_type( $value ) ) {
+				$value = 0;
+			}
+		} elseif ( 'date' === $field['type'] ) {
+			$value = epc_is_valid_date( $value ) ? $value : '';
+		} elseif ( 'flag_code' === $key ) {
+			$value = epc_valid_partner_flag_code( $value );
+		} else {
+			$value = sanitize_text_field( $value );
+		}
+		update_post_meta( $post_id, '_epc_' . $key, $value );
+	}
+}
+add_action( 'save_post', 'epc_save_content_details' );
