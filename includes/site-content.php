@@ -329,7 +329,7 @@ function epc_site_content_ensure( $project_id = 0, $refresh = false ) {
 		'deliverables',
 		'Deliverables',
 		'project-deliverables',
-		epc_site_content_shortcode_blocks( array( 'epc_deliverables_overview' ) ),
+		epc_site_content_deliverables_counters_block() . "\n" . epc_site_content_shortcode_blocks( array( 'epc_deliverables_overview' ) ),
 		$refresh
 	);
 	$news = epc_site_content_upsert_page(
@@ -670,6 +670,89 @@ function epc_home_deliverables_shortcode() {
 	return ob_get_clean();
 }
 add_shortcode( 'epc_home_deliverables', 'epc_home_deliverables_shortcode' );
+
+function epc_site_content_deliverables_counters_block() {
+	$replacements = array(
+		'%%EYEBROW%%' => esc_html__( 'Project in numbers', 'erasmus-project-core' ),
+		'%%TITLE%%'   => esc_html__( 'Training that makes a difference', 'erasmus-project-core' ),
+		'%%V1%%'      => esc_html__( '80', 'erasmus-project-core' ),
+		'%%L1%%'      => esc_html__( 'Trainers and social operators', 'erasmus-project-core' ),
+		'%%V2%%'      => esc_html__( '15 h', 'erasmus-project-core' ),
+		'%%L2%%'      => esc_html__( 'Hours of training', 'erasmus-project-core' ),
+		'%%V3%%'      => esc_html__( '5', 'erasmus-project-core' ),
+		'%%L3%%'      => esc_html__( 'Partner organisations', 'erasmus-project-core' ),
+	);
+	$html = <<<'HTML'
+<!-- wp:group {"align":"full","className":"epc-counters-section epc-counters-section--band epc-pattern-counters-band","layout":{"type":"constrained","contentSize":"1240px"}} -->
+<div class="wp-block-group alignfull epc-counters-section epc-counters-section--band epc-pattern-counters-band"><!-- wp:paragraph {"className":"epc-pattern-eyebrow"} -->
+<p class="epc-pattern-eyebrow">%%EYEBROW%%</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":2,"className":"epc-counters-section__title"} -->
+<h2 class="wp-block-heading epc-counters-section__title">%%TITLE%%</h2>
+<!-- /wp:heading -->
+
+<!-- wp:columns {"className":"epc-counters-grid"} -->
+<div class="wp-block-columns epc-counters-grid"><!-- wp:column {"className":"epc-counter"} -->
+<div class="wp-block-column epc-counter"><!-- wp:heading {"level":3,"className":"epc-counter__value"} -->
+<h3 class="wp-block-heading epc-counter__value">%%V1%%</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"epc-counter__label"} -->
+<p class="epc-counter__label">%%L1%%</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"className":"epc-counter"} -->
+<div class="wp-block-column epc-counter"><!-- wp:heading {"level":3,"className":"epc-counter__value"} -->
+<h3 class="wp-block-heading epc-counter__value">%%V2%%</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"epc-counter__label"} -->
+<p class="epc-counter__label">%%L2%%</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column -->
+
+<!-- wp:column {"className":"epc-counter"} -->
+<div class="wp-block-column epc-counter"><!-- wp:heading {"level":3,"className":"epc-counter__value"} -->
+<h3 class="wp-block-heading epc-counter__value">%%V3%%</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph {"className":"epc-counter__label"} -->
+<p class="epc-counter__label">%%L3%%</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:column --></div>
+<!-- /wp:columns --></div>
+<!-- /wp:group -->
+HTML;
+	return strtr( $html, $replacements );
+}
+
+function epc_site_content_maybe_add_deliverables_counters() {
+	if ( '1.0.0' === get_option( 'epc_site_content_deliverables_counters' ) ) {
+		return;
+	}
+	if ( wp_doing_ajax() || wp_doing_cron() ) {
+		return;
+	}
+	$page_id = epc_site_content_page_id( 'deliverables' );
+	if ( ! $page_id ) {
+		return;
+	}
+	$content = (string) get_post_field( 'post_content', $page_id );
+	if ( false === strpos( $content, 'epc-counters-section--band' ) ) {
+		$block     = epc_site_content_deliverables_counters_block();
+		$shortcode = '<!-- wp:shortcode -->' . "\n" . '[epc_deliverables_overview]' . "\n" . '<!-- /wp:shortcode -->';
+		if ( false !== strpos( $content, $shortcode ) ) {
+			$content = str_replace( $shortcode, $block . "\n" . $shortcode, $content );
+		} else {
+			$content = $block . "\n" . $content;
+		}
+		wp_update_post( array( 'ID' => $page_id, 'post_content' => $content ) );
+	}
+	update_option( 'epc_site_content_deliverables_counters', '1.0.0' );
+}
+add_action( 'init', 'epc_site_content_maybe_add_deliverables_counters', 32 );
 
 function epc_deliverables_overview_shortcode() {
 	$deliverables = get_posts(
