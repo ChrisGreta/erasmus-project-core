@@ -229,6 +229,9 @@ function epc_project_footer_shortcode() {
 				<?php endif; ?>
 				<?php echo epc_render_social_links(); ?>
 			</div>
+			<div class="epu-footer__newsletter">
+				<?php echo function_exists( 'epc_newsletter_form' ) ? epc_newsletter_form() : ''; ?>
+			</div>
 			<div class="epu-footer__legal">
 				<div class="epu-footer__eu">
 					<?php if ( $eu_logo ) : ?>

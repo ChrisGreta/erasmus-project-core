@@ -872,6 +872,22 @@ function epc_site_content_contact_details() {
 	return array( 'coordinator' => $coordinator, 'email' => $email, 'contact_name' => $contact_name );
 }
 
+function epc_site_content_contact_page_url() {
+	$url = '';
+	$page = get_page_by_path( 'contact' );
+	if ( $page ) {
+		$page_id = (int) $page->ID;
+		if ( function_exists( 'pll_get_post' ) ) {
+			$translated = (int) pll_get_post( $page_id );
+			if ( $translated ) {
+				$page_id = $translated;
+			}
+		}
+		$url = (string) get_permalink( $page_id );
+	}
+	return $url ? $url : home_url( '/contact/' );
+}
+
 function epc_contact_section_shortcode( $atts = array() ) {
 	$atts = shortcode_atts( array( 'heading_level' => '2', 'compact' => '0' ), $atts, 'epc_contact_section' );
 	$project_id = epc_site_content_project_id();
@@ -879,23 +895,19 @@ function epc_contact_section_shortcode( $atts = array() ) {
 	$details = epc_site_content_contact_details();
 	$level = in_array( (string) $atts['heading_level'], array( '1', '2', '3' ), true ) ? (string) $atts['heading_level'] : '2';
 	$compact = ! empty( $atts['compact'] );
+	$on_contact = is_page( 'contact' );
+	$cta_url = $on_contact && $details['email'] ? 'mailto:' . $details['email'] : epc_site_content_contact_page_url();
+	$cta_label = $on_contact ? __( 'Email us', 'erasmus-project-core' ) : __( 'Contact us', 'erasmus-project-core' );
 	ob_start();
 	?>
 	<section id="contact" class="epc-section epc-contact-section">
-		<div class="epc-container epc-contact-grid">
+		<div class="epc-container epc-contact-grid epc-contact-grid--cta">
 			<div class="epc-contact-copy">
 				<p class="epc-eyebrow"><?php esc_html_e( 'Get in touch', 'erasmus-project-core' ); ?></p>
 				<h<?php echo esc_attr( $level ); ?>><?php echo esc_html( $compact ? __( 'Take part in the project', 'erasmus-project-core' ) : sprintf( __( 'Contact %s', 'erasmus-project-core' ), $acronym ? $acronym : get_bloginfo( 'name' ) ) ); ?></h<?php echo esc_attr( $level ); ?>>
 				<p><?php esc_html_e( 'For questions about the project, its results, events or partnership opportunities, contact the coordination team.', 'erasmus-project-core' ); ?></p>
-				<?php if ( $details['email'] ) : ?><a class="epc-btn epc-btn--accent" href="mailto:<?php echo esc_attr( $details['email'] ); ?>"><?php esc_html_e( 'Email the coordination team', 'erasmus-project-core' ); ?></a><?php endif; ?>
+				<?php if ( $cta_url ) : ?><a class="epc-btn epc-btn--accent" href="<?php echo esc_url( $cta_url ); ?>"><?php echo esc_html( $cta_label ); ?></a><?php endif; ?>
 			</div>
-			<aside class="epc-contact-card">
-				<h3><?php esc_html_e( 'Project coordination', 'erasmus-project-core' ); ?></h3>
-				<?php if ( $details['coordinator'] ) : ?><p class="epc-contact-card__org"><?php echo esc_html( $details['coordinator'] ); ?></p><?php endif; ?>
-				<?php if ( $details['contact_name'] ) : ?><p><?php echo esc_html( $details['contact_name'] ); ?></p><?php endif; ?>
-				<?php if ( $details['email'] ) : ?><p><a href="mailto:<?php echo esc_attr( $details['email'] ); ?>"><?php echo esc_html( $details['email'] ); ?></a></p><?php endif; ?>
-				<p class="epc-contact-card__note"><?php esc_html_e( 'Co-funded by the European Union. Views and opinions expressed are those of the authors only.', 'erasmus-project-core' ); ?></p>
-			</aside>
 		</div>
 	</section>
 	<?php
